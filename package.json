@@ -1,0 +1,9 @@
+{
+  "name": "rompex",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "build:reference": "node build.mjs --reference"
+  }
+}

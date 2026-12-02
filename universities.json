@@ -1,0 +1,152 @@
+[
+  {
+    "name": "Nottingham Trent University",
+    "mark": "logos/Nottingham-Trent-University.jpeg",
+    "country": "UK"
+  },
+  {
+    "name": "Arden University",
+    "mark": "logos/Arden-University.webp",
+    "country": "UK"
+  },
+  {
+    "name": "University of Lethbridge",
+    "mark": "logos/University-of-Lethbridge.png",
+    "country": "Canada"
+  },
+  {
+    "name": "University of Newcastle Australia",
+    "mark": "logos/University-of-Newcastle-Australia.jpeg",
+    "country": "Australia"
+  },
+  {
+    "name": "University of Chichester",
+    "mark": "logos/University-of-Chichester.png",
+    "country": "UK"
+  },
+  {
+    "name": "Kwantlen Polytechnic University",
+    "mark": "logos/Kwantlen-Polytechnic-University.jpeg",
+    "country": "Canada"
+  },
+  {
+    "name": "University of Manitoba",
+    "mark": "logos/University-of-Manitoba.jpeg",
+    "country": "Canada"
+  },
+  {
+    "name": "Dublin City University",
+    "mark": "logos/Dublin-City-University.webp",
+    "country": "Ireland"
+  },
+  {
+    "name": "University of Galway",
+    "mark": "logos/University-of-Galway.png",
+    "country": "Ireland"
+  },
+  {
+    "name": "University of Nicosia",
+    "mark": "logos/University-of-Nicosia.webp",
+    "country": "Cyprus"
+  },
+  {
+    "name": "Birmingham City University",
+    "mark": "logos/Birmingham-City-University.webp",
+    "country": "UK"
+  },
+  {
+    "name": "Atlantic Technological University",
+    "mark": "logos/Atlantic-Technological-University.jpeg",
+    "country": "Ireland"
+  },
+  {
+    "name": "European University of Lefke",
+    "mark": "logos/European-University-of-Lefke.webp",
+    "country": "Cyprus"
+  },
+  {
+    "name": "Sabanci University",
+    "mark": "logos/Sabanci-University.webp",
+    "country": "Türkiye"
+  },
+  {
+    "name": "Suffolk University",
+    "mark": "logos/Suffolk-University.png",
+    "country": "US"
+  },
+  {
+    "name": "University of Europe for Applied Sciences",
+    "mark": "logos/University-of-Europe-for-Applied-Sciences.jpeg",
+    "country": "Germany"
+  },
+  {
+    "name": "University of Ottawa",
+    "mark": "logos/University-of-Ottawa.jpeg",
+    "country": "Canada"
+  },
+  {
+    "name": "Northumbria University",
+    "mark": "logos/Northumbria-University.jpeg",
+    "country": "UK"
+  },
+  {
+    "name": "University of Pecs",
+    "mark": "logos/University-of-Pecs.jpeg",
+    "country": "Hungary"
+  },
+  {
+    "name": "BPP University",
+    "mark": "logos/BPP-University.png",
+    "country": "UK"
+  },
+  {
+    "name": "Schiller International University Tampa",
+    "mark": "logos/Schiller-International-University-Tampa.webp",
+    "country": "US"
+  },
+  {
+    "name": "Illinois State University",
+    "mark": "logos/Illinois-State-University.png",
+    "country": "US"
+  },
+  {
+    "name": "SRH University",
+    "mark": "logos/SRH-University.webp",
+    "country": "Germany"
+  },
+  {
+    "name": "Constructor University",
+    "mark": "logos/Constructor-University.jpeg",
+    "country": "Germany"
+  },
+  {
+    "name": "University of Wolverhampton",
+    "mark": "logos/University-of-Wolverhampton.webp",
+    "country": "UK"
+  },
+  {
+    "name": "Bahcesehir University",
+    "mark": "logos/Bahcesehir-University.webp",
+    "country": "Türkiye"
+  },
+  {
+    "name": "University of British Columbia",
+    "mark": "logos/University-of-British-Columbia.png",
+    "country": "Canada"
+  },
+  {
+    "name": "Massey University",
+    "mark": "logos/Massey-University.jpeg",
+    "country": "New Zealand"
+  },
+  {
+    "name": "Abu Dhabi University",
+    "mark": "logos/Abu-Dhabi-University.png",
+    "country": "UAE"
+  },
+  {
+    "name": "Rowan University",
+    "mark": "logos/Rowan-University.jpeg",
+    "country": "US"
+  }
+]

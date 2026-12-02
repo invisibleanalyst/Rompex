@@ -8,3 +8,7 @@ export const articles = [
   { slug:'comparing-offers', title:'How to compare two university offers', image:'galway-engineering.jpg', campus:'University of Galway', summary:'Look beyond tuition and compare what each offer actually includes.', sections:[['Start with the terms','Identify the conditions, deposit amount and reply deadline on each offer. Write down what happens if you miss a deadline or cannot meet a condition.'],['Compare the full cost','List tuition, housing, transport and other fees on the same basis. Separate confirmed costs from estimates.'],['Read the course structure','Compare core modules, assessment and any placement arrangements. Ask the university for clarification on anything that affects your decision.']] },
   { slug:'campus-visit', title:'What a campus visit can tell you', image:'galway-hardiman.jpg', campus:'University of Galway', summary:'Use a visit or virtual tour to picture a normal week.', sections:[['Walk your likely routine','Look at the distance between accommodation, teaching buildings and places you would use regularly.'],['Find the spaces you need','Ask where workshops, studios or labs for your programme are located and when students can use them.'],['Ask about day-to-day support','Find out how to reach advisers and how new students get help in the first weeks.']] },
 ]
+
+// Add up to five testimonials with permission to publish.
+// Each record needs quote, name, and an optional context (for example, "Parent").
+export const testimonials = []

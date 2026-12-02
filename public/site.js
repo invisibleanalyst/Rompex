@@ -94,3 +94,27 @@ if (inquiry) {
     location.href = `mailto:ropexcolimited@outlook.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`
   })
 }
+
+const quotes = document.querySelector('.quotes')
+const quoteControls = document.querySelector('.quote-controls')
+if (quotes && quoteControls) {
+  const previous = quoteControls.querySelector('[data-quote-step="-1"]')
+  const next = quoteControls.querySelector('[data-quote-step="1"]')
+  const syncQuotes = () => {
+    const end = quotes.scrollWidth - quotes.clientWidth
+    quoteControls.hidden = end <= 1
+    previous.disabled = quotes.scrollLeft <= 1
+    next.disabled = quotes.scrollLeft >= end - 1
+  }
+  quoteControls.addEventListener('click', event => {
+    const button = event.target.closest('[data-quote-step]')
+    if (!button) return
+    const gap = parseFloat(getComputedStyle(quotes).columnGap)
+    const distance = quotes.firstElementChild.getBoundingClientRect().width + gap
+    const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+    quotes.scrollBy({left: Number(button.dataset.quoteStep) * distance, behavior})
+  })
+  quotes.addEventListener('scroll', syncQuotes, {passive:true})
+  window.addEventListener('resize', syncQuotes)
+  syncQuotes()
+}

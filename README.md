@@ -1,13 +1,21 @@
 # Rompex website
 
-Dependency-free static site. Run `npm run build` with Node.js and serve `dist/` from the root of a static host. The build produces the homepage, destination and university directories and details, Fieldnotes, About and Contact.
+Static site generated with Node.js. Run `npm run build` and serve `dist/` from the root of a static host. For local review, use `python3 -m http.server 8000 --directory dist`.
 
-## Private design preview
+## Deployment
 
-Extract the Rompex v3 Design Kit and place its `photos`, `logos` and `display-marks` directories into `public/reference/`. Run `npm run build:reference` and serve `dist-reference/` locally. Campus photography and university marks are reference assets whose public-use status needs confirmation. The normal build uses a typographic treatment and excludes the reference files. The listed institutions illustrate browsing and imply no partnership.
+Vercel tracks the `rompex-website` branch. Use `npm run build` as the build command and `dist` as the output directory. The normal build includes the same campus photography and university marks as the reference build. Image files are served directly from `public/media`. Photo source links are listed at `/image-credits/`; the full asset manifest is `media.json`. University marks identify institutions and do not imply a partnership.
 
-To run either build locally, use `python3 -m http.server 8000 --directory dist` (or `dist-reference`).
+## Content and contact
 
-## Launch inputs
+Add up to five approved testimonial records to `testimonials` in `content.mjs`, with `quote`, `name`, and optional `context`. The homepage omits the section while the list is empty.
 
-Contact currently prepares an email. WhatsApp links use the two Rompex numbers. Connect the inquiry provider and the student and agency booking URLs when supplied. Review the free consultation offer and publish university imagery, marks and any testimonials after approval.
+WhatsApp opens a chooser for the two Rompex numbers. The inquiry form and consultation currently open email drafts. Live Typeform and Cal.com integrations need the organisation's form and booking URLs.
+
+Configure the optional public URLs as Vercel environment variables and redeploy.
+
+| Variable | Purpose |
+| --- | --- |
+| `ROMPEX_TYPEFORM_URL` | Hosted inquiry form |
+| `ROMPEX_CAL_STUDENT_URL` | Student consultation event |
+| `ROMPEX_CAL_AGENCY_URL` | Agency call event |

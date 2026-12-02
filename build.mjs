@@ -1,6 +1,6 @@
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { countries, articles, testimonials } from './content.mjs'
+import { countries, articles, testimonials, studentStories } from './content.mjs'
 
 const universities = JSON.parse(readFileSync('universities.json', 'utf8'))
 const preview = process.argv.includes('--reference')
@@ -32,7 +32,7 @@ function whatsapp(audience = 'student') {
 }
 function layout(title, content, path) {
   const links = nav.map(([label,href]) => `<a href="${href}" ${path.startsWith(href) ? 'aria-current="true"' : ''}>${label}</a>`).join('')
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Study-abroad guidance for students, families and agencies from Rompex in Westlands, Nairobi."><title>${escape(title)} · Rompex</title><link rel="stylesheet" href="/style.css"><script defer src="/site.js"></script></head><body><a class="skip" href="#main">Skip to content</a><header class="top"><div class="wrap header">${wordmark}<button class="menu" aria-expanded="false" aria-controls="navigation">Menu</button><nav id="navigation" aria-label="Main navigation">${links}</nav><div class="header-actions"><a class="button whatsapp" href="/contact/#whatsapp" data-chat><img src="/whatsapp.svg" width="18" height="18" alt="">WhatsApp</a><a class="button navy" href="/contact/#consultation">Free consultation</a></div></div></header><main id="main">${content}</main><footer><div class="wrap footer-grid"><div>${wordmark}<p>Study-abroad guidance<br>Westlands, Nairobi, Kenya</p></div><nav aria-label="Footer navigation">${links}</nav><div><a href="/contact/?audience=agency">For education agencies</a><p><a href="mailto:${email}">${email}</a></p><small>Rompex International Ltd</small><br><a class="media-credit" href="/image-credits/">Image credits</a></div></div></footer><dialog id="chat" aria-labelledby="chat-title"><form method="dialog"><button class="close" aria-label="Close">×</button></form><h2 id="chat-title">WhatsApp Rompex</h2><p>Choose a Rompex representative.</p><div class="dialog-links">${whatsapp(path.includes('audience=agency') ? 'agency':'student')}</div></dialog></body></html>`
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Study-abroad guidance for students, families and agencies from Rompex in Westlands, Nairobi."><title>${escape(title)} · Rompex</title><link rel="stylesheet" href="/style.css"><script defer src="/site.js"></script></head><body><a class="skip" href="#main">Skip to content</a><header class="top"><div class="wrap header">${wordmark}<button class="menu" aria-expanded="false" aria-controls="navigation">Menu</button><nav id="navigation" aria-label="Main navigation">${links}</nav><div class="header-actions"><a class="button navy" href="/contact/#consultation">Free consultation</a><a class="button whatsapp" href="/contact/#whatsapp" data-chat><img src="/whatsapp.svg" width="18" height="18" alt="">WhatsApp</a></div></div></header><main id="main">${content}</main><footer><div class="wrap footer-grid"><div>${wordmark}<p>Study-abroad guidance<br>Westlands, Nairobi, Kenya</p></div><nav aria-label="Footer navigation">${links}</nav><div><a href="/contact/?audience=agency">For education agencies</a><p><a href="mailto:${email}">${email}</a></p><small>Rompex International Ltd</small><br><a class="media-credit" href="/image-credits/">Image credits</a></div></div></footer><dialog id="chat" aria-labelledby="chat-title"><form method="dialog"><button class="close" aria-label="Close">×</button></form><h2 id="chat-title">WhatsApp Rompex</h2><p>Choose a Rompex representative.</p><div class="dialog-links">${whatsapp(path.includes('audience=agency') ? 'agency':'student')}</div></dialog></body></html>`
 }
 function page(path,title,body) {
   const file = join(output,path,'index.html')
@@ -57,6 +57,38 @@ const fieldnotesPreview = `<section class="section paper"><div class="wrap">
     </a>
   </article>`).join('')}</div>
 </div></section>`
+const directoryDestinations = new Set(universities.map(u=>u.country))
+const metrics = [
+  [universities.length, 'Universities in the directory', '/universities/'],
+  [directoryDestinations.size, 'Study destinations in the directory', '/universities/#country-filter'],
+  [articles.length, 'Fieldnotes guides', '/fieldnotes/'],
+]
+const metricsSection = `<section class="numbers" aria-label="Rompex website at a glance">
+  <div class="wrap numbers-grid">${metrics.map(([count,label,href])=>`
+    <a href="${href}"><strong>${count}</strong><span>${label} <span aria-hidden="true">↗</span></span></a>`).join('')}</div>
+</section>`
+function carouselControls(label) {
+  return `<div class="quote-controls" hidden>
+    <button type="button" data-quote-step="-1" aria-label="Previous ${label}">←</button>
+    <button type="button" data-quote-step="1" aria-label="Next ${label}">→</button>
+  </div>`
+}
+const storiesSection = `<section class="section wrap student-stories" aria-labelledby="student-stories-heading" data-card-carousel>
+  <div class="section-top"><div><h2 id="student-stories-heading">African students abroad</h2>
+  <p class="story-intro">Five perspectives, drawn from university-published profiles.</p></div>${carouselControls('student story')}</div>
+  <div class="quotes" tabindex="0" aria-label="Student stories">
+    ${studentStories.map(story=>`<article class="story">
+      <img src="/media/students/${story.photo}.webp" alt="" loading="lazy" width="560" height="340">
+      <div class="story-body">
+        <p class="eyebrow">${escape(story.origin)} · ${escape(story.university)}</p>
+        <h3>${escape(story.title)}</h3>
+        <p>${escape(story.summary)}</p>
+        <strong>${escape(story.name)}</strong>
+        ${link('Read university profile',escape(story.source))}
+      </div>
+    </article>`).join('')}
+  </div>
+</section>`
 function testimonialSection() {
   const approved = testimonials.slice(0,5)
   if (!approved.length) return ''
@@ -64,19 +96,16 @@ function testimonialSection() {
     <blockquote><p>“${escape(quote)}”</p></blockquote>
     <figcaption><strong>${escape(name)}</strong>${context ? `<small>${escape(context)}</small>` : ''}</figcaption>
   </figure>`).join('')
-  const controls = approved.length > 1 ? `<div class="quote-controls" hidden>
-    <button type="button" data-quote-step="-1" aria-label="Previous testimonial">←</button>
-    <button type="button" data-quote-step="1" aria-label="Next testimonial">→</button>
-  </div>` : ''
-  return `<section class="section wrap" aria-labelledby="testimonial-heading">
+  const controls = approved.length > 1 ? carouselControls('testimonial') : ''
+  return `<section class="section wrap" aria-labelledby="testimonial-heading" data-card-carousel>
     <div class="section-top"><h2 id="testimonial-heading">In their words</h2>${controls}</div>
     <div class="quotes" tabindex="0" aria-label="Testimonials">${cards}</div>
   </section>`
 }
-page('/','Study abroad with Rompex',`<section class="hero hero-photo">${photo('manitoba-fort-garry.jpg','Fort Garry campus · University of Manitoba, Canada',true)}<div class="wrap hero-content"><h1>Where will<br>you study?</h1><p>Study-abroad guidance from Westlands, Nairobi.</p><div class="actions">${link('Explore universities','/universities/','button citron')}${link('Let’s talk','/contact/')}</div></div></section>${carousel}
+page('/','Study abroad with Rompex',`<section class="hero hero-photo">${photo('manitoba-fort-garry.jpg','Fort Garry campus · University of Manitoba, Canada',true)}<div class="wrap hero-content"><h1>Where will<br>you study?</h1><p>Study-abroad guidance from Westlands, Nairobi.</p><div class="actions">${link('Explore universities','/universities/','button citron')}${link('Let’s talk','/contact/')}</div></div></section>${carousel}${metricsSection}
 <section class="section paper"><div class="wrap"><div class="section-top"><h2>A look around campus</h2>${link('Explore destinations','/destinations/')}</div><div class="campus-spread">
 ${[['University of British Columbia','Vancouver, Canada','ubc-vancouver.jpg'],['University of Galway','Galway, Ireland','galway-quadrangle.jpg']].map(([name,place,img])=>`<article><a href="/universities/${slug(name)}/">${photo(img,name)}<h3>${name}</h3><p>${place} <span aria-hidden="true">↗</span></p></a></article>`).join('')}
-</div></div></section><section class="wrap section journey"><div><p class="eyebrow">Getting started</p><h2>Your next steps</h2></div><ol><li><h3>Tell us your plans</h3><p>Share your interests, budget and preferred start date.</p></li><li><h3>Build a shortlist</h3><p>Compare courses, campuses and costs.</p></li><li><h3>Prepare to apply</h3><p>Review what each university asks for.</p></li></ol></section>${testimonialSection()}${fieldnotesPreview}${band('Referring students?','Talk to us about referrals and application updates.','/contact/?audience=agency')}`)
+</div></div></section><section class="wrap section journey steps"><div><h2>Your next steps</h2></div><ol role="list"><li><span class="step-index" aria-hidden="true">01</span><h3>Tell us your plans</h3><p>Share your interests, budget and preferred start date.</p></li><li><span class="step-index" aria-hidden="true">02</span><h3>Build a shortlist</h3><p>Compare courses, campuses and costs.</p></li><li><span class="step-index" aria-hidden="true">03</span><h3>Prepare to apply</h3><p>Review what each university asks for.</p></li></ol></section>${storiesSection}${testimonialSection()}${fieldnotesPreview}${band('Referring students?','Talk to us about referrals and application updates.','/contact/?audience=agency')}`)
 page('/destinations/','Destinations',`${intro('Plan your studies','Destinations','Compare courses, campuses and living costs.')}<section class="wrap section index-list">${countries.map(c=>`<article><a href="/destinations/${c.slug}/">${photo(c.image,c.campus)}<div><h2>${c.name}</h2><p>${c.intro}</p><span class="text-link">Explore ${c.name} ↗</span></div></a></article>`).join('')}</section>${band('Still weighing your options?','Bring your shortlist to a Rompex representative.')}`)
 for (const c of countries) {
   page(`/destinations/${c.slug}/`,c.name,`${intro('Destinations',`Study in ${c.name}`,c.intro)}<div class="wrap wide-image">${photo(c.image,c.campus,true)}</div><section class="wrap section journey"><h2>What to consider</h2><ol>${c.questions.map(q=>`<li><h3>${q}</h3></li>`).join('')}</ol></section><section class="paper section"><div class="wrap"><h2>Universities in ${c.name}</h2>${link('See the directory',`/universities/?country=${encodeURIComponent(c.short || c.name)}`)}</div></section>${band(`Talk through studying in ${c.name}`,'Tell us what you want to compare.')}`)

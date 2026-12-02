@@ -95,9 +95,10 @@ if (inquiry) {
   })
 }
 
-const quotes = document.querySelector('.quotes')
-const quoteControls = document.querySelector('.quote-controls')
-if (quotes && quoteControls) {
+for (const carousel of document.querySelectorAll('[data-card-carousel]')) {
+  const quotes = carousel.querySelector('.quotes')
+  const quoteControls = carousel.querySelector('.quote-controls')
+  if (!quoteControls) continue
   const previous = quoteControls.querySelector('[data-quote-step="-1"]')
   const next = quoteControls.querySelector('[data-quote-step="1"]')
   const syncQuotes = () => {

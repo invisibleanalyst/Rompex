@@ -12,3 +12,36 @@ export const articles = [
 // Add up to five testimonials with permission to publish.
 // Each record needs quote, name, and an optional context (for example, "Parent").
 export const testimonials = []
+
+export const studentStories = [
+  {
+    name: 'Lilian Atieno Odera', university: 'University of British Columbia', origin: 'Kenya',
+    photo: 'ubc', title: 'Making space for African perspectives',
+    summary: 'Lilian organised workshops at UBC’s Global Lounge and worked with faculty to build an Afrocentrism initiative. Her media studies also led to an Arts Co-op placement helping students find campus career resources.',
+    source: 'https://mediastudies.arts.ubc.ca/news/lilian-atieno/',
+  },
+  {
+    name: 'Blessing Obinwa', university: 'University of Galway', origin: 'Nigeria',
+    photo: 'galway', title: 'Studying while raising a family',
+    summary: 'Blessing studied Community and Family Studies while working part-time and raising three young children. She credits patient tutors with helping her stay the course.',
+    source: 'https://www.universityofgalway.ie/global-galway/studyinireland/yourcountry/nigeria/',
+  },
+  {
+    name: 'Taiwo Bamidele-Sanni', university: 'Rowan University', origin: 'Nigeria',
+    photo: 'rowan', title: 'From Lagos to a career in finance',
+    summary: 'Taiwo arrived in New Jersey at 17 and had to build a community after her twin chose a different university. She graduated with honours, two degrees and a role waiting in finance.',
+    source: 'https://today.rowan.edu/news/2025/05/from-nigeria-to-n.j-business-students-next-stop-is-world-of-finance.html',
+  },
+  {
+    name: 'Samuel Ehalaiye', university: 'Massey University', origin: 'Nigeria',
+    photo: 'massey', title: 'Accountancy and a first paid photo shoot',
+    summary: 'While studying accountancy in Palmerston North, Samuel balanced classes with casual work and volunteering. The student association gave him his first paid photography assignment.',
+    source: 'https://alumnionline.massey.ac.nz/alumni-profiles/samuel-ehalaiye',
+  },
+  {
+    name: 'Tolulope Blessing Omosefunmi', university: 'University of Lethbridge', origin: 'Nigeria',
+    photo: 'leth', title: 'Researching investment in West Africa',
+    summary: 'Tolulope started her economics master’s online, went on to teach econometrics labs and studied what attracts foreign investment to West Africa.',
+    source: 'https://stories.ulethbridge.ca/convocation-tolulope-blessing-omosefunmi/',
+  },
+]

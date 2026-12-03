@@ -153,8 +153,25 @@ const services = [
   ['offer-comparison','Offer comparisons','What changes if you accept one offer over another?','Bring the offer letters. Read the conditions, deposit terms and reply dates together, then check how the courses differ on the things you care about.','A side-by-side view of your options before you reply.'],
   ['agency-referrals','Agency referrals','Who is handling the next step for your student?','Introduce the student’s intended course, academic background and intake. Agree with a representative on what information to share, who contacts the student and when to follow up.','A clear handover and an agreed point of contact.']
 ]
-const servicePreview = `<section class="wrap section service-index"><header>${kicker('Our services')}<h2>What would you like help with?</h2>${link('View all services','/services/')}</header><ul>${services.map(([id,name])=>`<li><a href="/services/#${id}">${name}<span aria-hidden="true">↗</span></a></li>`).join('')}</ul></section>`
-page('/services/','Services',`${intro('Student and agency services','How we can help','Start with the decision in front of you. Choose a service below to see what to bring and what to work through with a Ropex representative.')}<div class="wrap service-directory">${services.map(([id,name,question,copy,outcome])=>`<section id="${id}"><h2>${name}</h2><div><h3>${question}</h3><p>${copy}</p><p><strong>What you can take away</strong><br>${outcome}</p>${link('Discuss '+name.toLowerCase(),id==='agency-referrals'?'/contact/?audience=agency':'/contact/')}</div></section>`).join('')}</div>`)
+const serviceSymbols = [
+  '<path d="m3 7 9-4 9 4-9 4zM6 9v6c3 3 9 3 12 0V9m3-2v9"/>',
+  '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8m-8 4h2m3 0h3m-8 4h2m3 0h3"/>',
+  '<path d="M6 3h9l4 4v14H6zM14 3v5h5m-10 6 2 2 4-5"/>',
+  '<path d="M4 5h6v14H4zm10 0h6v14h-6zM6 9h2m8 0h2M6 12h2m8 0h2"/>',
+  '<circle cx="7" cy="8" r="3"/><path d="M2 20v-2a5 5 0 0 1 10 0v2m1-12h8m-3-3 3 3-3 3"/>'
+]
+const serviceNotes = ['Compare degrees by what you’ll learn.','Plan for the costs beyond tuition.','Get your documents in order.','Read the fine print before you accept.','Coordinate a student handover.']
+const serviceIcon = i => `<svg class="service-symbol" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${serviceSymbols[i]}</svg>`
+const servicePreview = `<section class="wrap section service-shelf" id="services"><header>${kicker('Our services')}<div><h2>What would you like help with?</h2>${link('View all services','/services/')}</div></header><div class="service-tiles">
+  ${services.map(([id,name],i)=>`<a class="service-tile" href="/services/#${id}">${i===0 ? photo('galway-engineering.jpg','University of Galway') : ''}
+    <div class="tile-top">${serviceIcon(i)}<span aria-hidden="true">↗</span></div>
+    <div class="tile-copy"><h3>${name}</h3><p>${serviceNotes[i]}</p></div></a>`).join('')}
+  </div></section>`
+page('/services/','Services',`<header class="service-cover"><div class="wrap"><div>${kicker('Ropex International')}<h1>Study abroad<br>services.</h1><p>Bring the decision you’re working on. We’ll help you compare the options and work out what comes next.</p>${link('Book a free consultation','/contact/#consultation','button citron')}</div>
+  ${photo('lethbridge-campus.jpg','University of Lethbridge, Canada',true)}</div></header>
+  <div class="wrap section service-manual"><nav aria-label="On this page">${kicker('On this page')}${services.map(([id,name],i)=>`<a href="#${id}">${serviceIcon(i)}${name}</a>`).join('')}</nav>
+  <div>${services.map(([id,name,question,copy,outcome],i)=>`<section id="${id}" class="service-entry">${kicker(serviceIcon(i)+name)}<h2>${question}</h2><p>${copy}</p>
+  <aside><strong>What you’ll leave with</strong><p>${outcome}</p></aside>${link('Discuss '+name.toLowerCase(),id==='agency-referrals'?'/contact/?audience=agency':'/contact/')}</section>`).join('')}</div></div>`)
 const steps = `<section id="application-route" class="section wrap route" aria-labelledby="route-title">
   <header><h2 id="route-title">From first call<br>to application.</h2>${link('Book a free consultation','/contact/#consultation','button navy')}</header>
   <ol role="list">

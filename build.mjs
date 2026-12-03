@@ -31,9 +31,15 @@ const globe = '<svg class="globe" width="22" height="22" viewBox="0 0 24 24" fil
 const kicker = label => `<p class="kicker">${label}</p>`
 
 const whatsappUrl = 'https://wa.me/254784115454?text='+encodeURIComponent('Hello Rompex International, I’m putting together my university shortlist. Could I speak with a representative about courses, costs and the next intake?')
+const socialGlyphs = {
+  Instagram:'<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.7" r="1.2"/>',
+  LinkedIn:'<circle cx="4.5" cy="5" r="2"/><path d="M3 9h3v12H3zm6 0h3v1.6c1-1.5 2.4-2 4-2 3.5 0 5 2.1 5 5.6V21h-3.5v-6.4c0-2-.6-3-2.1-3-1.7 0-2.9 1.1-2.9 3.4v6H9z"/>',
+  Facebook:'<path d="M14.5 22v-9h3l.5-3.5h-3.5V7.3c0-1 .3-1.8 1.8-1.8H18V2.3a23 23 0 0 0-2.7-.2c-2.8 0-4.6 1.7-4.6 4.8v2.6H8v3.5h2.7v9z"/>'
+}
 const socials = ['Instagram','LinkedIn','Facebook'].map(name=>{
   const url = httpsSetting('ROMPEX_'+name.toUpperCase()+'_URL')
-  return url ? link(name,escape(url)) : `<span>${name}</span>`
+  const icon = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${socialGlyphs[name]}</svg>${name}`
+  return url ? link(icon,escape(url)) : `<span>${icon}</span>`
 }).join('')
 function layout(title, content, path) {
   const links = nav.map(([label,href]) => `<a href="${href}" ${path.startsWith(href) ? 'aria-current="true"' : ''}>${label}</a>`).join('')
@@ -101,15 +107,15 @@ const homepageStories = [
 const portraits = {rose:'https://www.studyaustralia.gov.au/adobe/dynamicmedia/deliver/dm-aid--f61603a1-1ba7-4466-acb6-7955637049a5/rose-mosero-3x2.jpg',angella:'https://www.studyaustralia.gov.au/adobe/dynamicmedia/deliver/dm-aid--9ca7635a-3c35-4d2b-81c0-e4d3618f7e8f/angella-ndaka.jpg'}
 const storiesSection = `<section class="section wrap student-stories" aria-labelledby="student-stories-heading" data-card-carousel>
   <div class="section-top"><div>${kicker('Student perspectives')}<h2 id="student-stories-heading">African students <em>abroad.</em></h2>
-  <p class="story-intro">Five alumni stories from universities and Study Australia.</p></div>${carouselControls('student story')}</div>
+  <p class="story-intro">Meet five graduates through their university and Study Australia profiles.</p></div>${carouselControls('student story')}</div>
   <div class="quotes" tabindex="0" aria-label="Student stories">
     ${homepageStories.map(story=>`<article class="story">
       <img src="${portraits[story.image] || `/media/students/${story.photo}.webp`}" alt="" loading="lazy" width="560" height="340">
       <div class="story-body">
         <p class="eyebrow">${escape(story.origin)} · ${escape(story.university)}</p>
-        <h3>${escape(story.title)}</h3>
+        <h3>${escape(story.name)}</h3><p class="story-topic">${escape(story.title)}</p>
         <p>${escape(story.summary)}</p>
-        <strong>${escape(story.name)}</strong>
+
         ${link('Read the original profile',escape(story.source))}
       </div>
     </article>`).join('')}
@@ -118,13 +124,13 @@ const storiesSection = `<section class="section wrap student-stories" aria-label
 function testimonialSection() {
   const approved = testimonials.slice(0,5)
   if (!approved.length) return ''
-  const cards = approved.map(({quote,name,context,rating})=>`<figure>${Number.isInteger(rating) && rating>=1 && rating<=5 ? `<span role="img" aria-label="${rating} out of 5 stars">${'★'.repeat(rating)}${'☆'.repeat(5-rating)}</span>` : ''}
+  const cards = approved.map(({quote,name,context,rating})=>`<figure>${Number.isInteger(rating) && rating>=1 && rating<=5 ? `<span class="review-score" role="img" aria-label="${rating} out of 5 stars">${Array.from({length:5},(_,i)=>`<svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="${i<rating?'currentColor':'none'}"><path d="m12 2 3 6.3 7 1-5 5 1.2 7-6.2-3.4-6.2 3.4 1.2-7-5-5 7-1z"/></svg>`).join('')} <b>${rating}/5</b></span>` : ''}
     <blockquote><p>“${escape(quote)}”</p></blockquote>
     <figcaption><strong>${escape(name)}</strong>${context ? `<small>${escape(context)}</small>` : ''}</figcaption>
   </figure>`).join('')
   const controls = approved.length > 1 ? carouselControls('testimonial') : ''
   return `<section class="section wrap" aria-labelledby="testimonial-heading" data-card-carousel>
-    <div class="section-top"><h2 id="testimonial-heading">In their words</h2>${controls}</div>
+    <div class="section-top"><h2 id="testimonial-heading">Rompex client reviews</h2>${controls}</div>
     <div class="quotes" tabindex="0" aria-label="Testimonials">${cards}</div>
   </section>`
 }
@@ -137,9 +143,9 @@ function destinationCards() {
 const steps = `<section id="application-route" class="section wrap route" aria-labelledby="route-title">
   <header><h2 id="route-title">From first call<br>to application.</h2>${link('Book a free consultation','/contact/#consultation','button navy')}</header>
   <ol role="list">
-    <li><span aria-hidden="true">01</span><h3>Set your brief</h3><p>Bring your grades, your budget and a subject you’d like to study.</p></li>
-    <li><span aria-hidden="true">02</span><h3>Compare your options</h3><p>Put courses side by side. Compare the modules, tuition and cost of living near each campus.</p></li>
-    <li><span aria-hidden="true">03</span><h3>Prepare to apply</h3><p>Check entry requirements, list the documents you need and mark each course deadline.</p></li>
+    <li><details name="application-step"><summary><span>01</span><strong>Set your brief</strong></summary><p>Bring your grades, your budget and a subject you’d like to study.</p></details></li>
+    <li><details name="application-step"><summary><span>02</span><strong>Compare your options</strong></summary><p>Put courses side by side. Compare the modules, tuition and cost of living near each campus.</p></details></li>
+    <li><details name="application-step"><summary><span>03</span><strong>Prepare to apply</strong></summary><p>Check entry requirements, list the documents you need and mark each course deadline.</p></details></li>
   </ol></section>`
 page('/','Study abroad from Nairobi',`${cover()}${carousel}<section class="section paper"><div class="wrap"><div class="section-top"><div>${kicker('Destination guides')}<h2>Around the <em>world.</em></h2></div>${link('All destinations','/destinations/')}</div>${destinationCards()}</div></section>${metricsSection}${storiesSection}${testimonialSection()}${fieldnotesPreview}${steps}${band('Referring a student?','Discuss your student’s shortlist and how you’d like to handle referrals and application updates.','/contact/?audience=agency')}`)
 const filters = [...directoryDestinations].sort((a,b)=>country(a).localeCompare(country(b)))

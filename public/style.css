@@ -274,3 +274,32 @@ h1 em,h2 em,.cover h1 em,.step-index,.numbers-grid strong{font-family:var(--disp
 .route li>span{display:block;font:550 clamp(3.5rem,6.8vw,7.5rem)/1 var(--display);letter-spacing:-.085em;margin-bottom:clamp(1.8rem,4vw,4rem)}
 .route li p{margin-top:.7rem;max-width:33ch}
 @media(max-width:700px){.route header{align-items:start;flex-direction:column;gap:1.1rem}.route ol{grid-template-columns:1fr}.route li{display:grid;grid-template-columns:3.6rem 1fr;gap:.35rem 1rem}.route li>span{grid-row:span 2;font-size:3rem;margin:0}.route li p{margin:0;grid-column:2}.route li+li{border-left:0;border-top:1px dashed #aaaeb0}.route li+li::before,.route li+li::after{top:-.55rem;bottom:auto}.route li+li::after{left:auto;right:-.55rem}}
+.section{padding-block:clamp(4.1rem,7.7vw,8rem)}
+.section-top{margin-bottom:clamp(2rem,3.7vw,4rem)}
+.footer-grid{row-gap:2.4rem}.social-row>*{display:inline-flex;align-items:center;gap:.55rem}
+.student-stories .quotes{gap:clamp(1rem,2.5vw,2.8rem);--slot:calc((100% - 2 * clamp(1rem,2.5vw,2.8rem))/3)}
+.student-stories .story{background:var(--paper);padding:clamp(1.25rem,2.5vw,2.5rem)}
+.student-stories .story img{width:clamp(92px,9vw,145px);aspect-ratio:1;border-radius:50%;object-position:center 27%}
+.student-stories .story-body{padding:1.5rem 0 0}
+.story-body .story-topic{font-weight:650;color:var(--ink);margin:1.1rem 0 0}
+.story-body .text-link{margin-top:auto;padding-top:1rem}
+.review-score{display:inline-flex;gap:3px;align-items:center;color:var(--navy)}.review-score b{margin-left:.5rem}
+.quotes blockquote{font:500 clamp(1.25rem,2vw,1.85rem)/1.4 var(--display);margin:1.5rem 0}
+.journal .journal-grid{grid-template-columns:1fr 1fr;gap:clamp(1.5rem,4vw,4.5rem)}
+.journal .journal-card:first-child{grid-row:auto;grid-column:1/-1}
+.journal .journal-card:first-child a{display:grid;grid-template-columns:1.25fr 1fr;align-items:center;gap:clamp(2rem,5vw,6rem)}
+.journal .journal-card:first-child img{aspect-ratio:1.65}
+.journal .journal-card:first-child h3{max-width:17ch}
+.journal .journal-card:not(:first-child) a{grid-template-columns:27% 1fr}
+.route ol{display:flex}.route li{flex:1 1 0;min-width:0;transition:flex-grow .28s ease,background .2s}
+.route li:first-child{background:transparent}.route li:has(details[open]){background:var(--citron);flex-grow:1.45}
+.route summary{cursor:pointer;display:grid;list-style:none;gap:1.6rem;position:relative}
+.route summary::-webkit-details-marker{display:none}
+.route summary>span{font:550 clamp(3.3rem,6vw,6rem)/1 var(--display);letter-spacing:-.08em}
+.route summary strong{font:600 clamp(1.35rem,2vw,2rem)/1.15 var(--display);letter-spacing:-.04em}
+.route summary::after{content:'+';position:absolute;right:0;top:0;font-size:1.4rem}
+.route details[open] summary::after{content:'−'}
+.route details p{margin-top:1rem}
+@media(max-width:940px){.student-stories .quotes{--slot:calc((100% - clamp(1rem,2.5vw,2.8rem))/2)}}
+@media(max-width:700px){.student-stories .quotes{--slot:100%}.journal .journal-grid,.journal .journal-card:first-child a{grid-template-columns:1fr}.journal .journal-card:first-child a{gap:.5rem}.route ol,.route li{display:block}.route summary{grid-template-columns:3.5rem 1fr;align-items:center;gap:.7rem;padding-right:1.5rem}.route summary>span{font-size:2.8rem}}
+@media(prefers-reduced-motion:reduce){.route li{transition:none}}

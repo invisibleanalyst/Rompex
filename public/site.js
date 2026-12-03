@@ -173,3 +173,12 @@ if (inquiry) {
   })
   show(false)
 }
+
+const processPanels = document.querySelectorAll('.route details')
+for (const panel of processPanels) {
+  panel.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'mouse' && matchMedia('(hover: hover)').matches) {
+      panel.open = true
+    }
+  })
+}

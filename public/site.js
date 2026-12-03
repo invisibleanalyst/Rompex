@@ -6,13 +6,6 @@ menu.addEventListener('click', () => {
   menu.setAttribute('aria-expanded', String(navigation.classList.toggle('open')))
 })
 
-const chat = document.querySelector('#chat')
-document.querySelector('[data-chat]').addEventListener('click', event => {
-  if (typeof chat.showModal !== 'function') return
-  event.preventDefault()
-  chat.showModal()
-})
-
 const motion = document.querySelector('#motion')
 if (motion) {
   const track = document.querySelector('.track')
@@ -24,7 +17,8 @@ if (motion) {
   motion.addEventListener('click', () => {
     const paused = track.classList.toggle('is-paused')
     motion.setAttribute('aria-pressed', String(paused))
-    motion.textContent = paused ? 'Resume motion' : 'Pause motion'
+    motion.textContent = paused ? '▶' : 'Ⅱ'
+    motion.setAttribute('aria-label', paused ? 'Resume university logos' : 'Pause university logos')
   })
   preference.addEventListener('change', syncMotion)
   syncMotion()
@@ -70,8 +64,8 @@ if (inquiry) {
     organisation.querySelector('input').required = agency
     organisation.querySelector('input').disabled = !agency
     const greeting = agency
-      ? 'Hello Rompex, I represent an education agency and would like to discuss working together.'
-      : 'Hello Rompex, I’d like to discuss my study-abroad options.'
+      ? 'Hello Rompex International, I have a student referral. Could we discuss their shortlist and how we would coordinate the application?'
+      : 'Hello Rompex International, I’m putting together my university shortlist. Could we discuss courses, costs and the next intake?'
     for (const link of document.querySelectorAll('a[href^="https://wa.me/"]')) {
       const url = new URL(link.href)
       url.searchParams.set('text', greeting)
@@ -137,4 +131,45 @@ if (campusView) {
     counter.textContent = [current + 1, slides.length].map(n => String(n).padStart(2,'0')).join(' / ')
     counter.setAttribute('aria-label', place + ', campus ' + (current + 1) + ' of ' + slides.length)
   })
+}
+
+if (inquiry) {
+  const labels = [...inquiry.querySelectorAll('label')]
+  const submit = inquiry.querySelector('[type=submit]')
+  const progress = document.createElement('p')
+  progress.setAttribute('role','status')
+  const back = document.createElement('button')
+  const next = document.createElement('button')
+  back.type = next.type = 'button'
+  back.textContent = 'Back'
+  next.textContent = 'Continue'
+  next.className = 'button navy'
+  back.className = 'form-back'
+  const actions = document.createElement('div')
+  actions.className = 'actions'
+  actions.append(back,next,submit)
+  inquiry.append(actions)
+  inquiry.prepend(progress)
+  let current = 0
+  const available = () => labels.filter(label => label.id !== 'organisation' || inquiry.elements.audience.value === 'agency')
+  function show(focus) {
+    const steps = available()
+    const active = steps[current]
+    labels.forEach(label => {label.hidden = label !== active})
+    progress.textContent = 'Question '+(current+1)+' of '+steps.length
+    back.hidden = current === 0
+    next.hidden = current === steps.length-1
+    submit.hidden = !next.hidden
+    if (focus) active.querySelector('input,select,textarea').focus()
+  }
+  function advance() {
+    if (available()[current].querySelector('input,select,textarea').reportValidity()) {current++;show(true)}
+  }
+  next.onclick = advance
+  back.onclick = () => {current--;show(true)}
+  inquiry.elements.audience.addEventListener('change',()=>show(false))
+  inquiry.addEventListener('keydown',event=>{
+    if(event.key==='Enter' && !next.hidden && event.target.tagName==='INPUT'){event.preventDefault();advance()}
+  })
+  show(false)
 }

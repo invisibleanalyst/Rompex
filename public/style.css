@@ -247,3 +247,19 @@ dialog::backdrop{background:#191f31bf}
 .article-layout .reading section{margin-bottom:2.3rem;scroll-margin-top:2rem}
 .article-layout .reading section p{font-size:1.13rem;line-height:1.7;margin:0}
 @media(max-width:670px){.article-layout{grid-template-columns:1fr}.destination-cover .wrap{padding-bottom:4rem}}
+h1 em,h2 em,.cover h1 em,.step-index,.numbers-grid strong{font-family:var(--display);font-style:normal;font-weight:560;letter-spacing:-.052em}
+.cover h1 em{font-size:1em}.cover h1{line-height:.98}
+.wordmark{flex-direction:column;align-items:flex-start;gap:.18rem}
+.wordmark small{font:650 .68rem/1 var(--sans);text-transform:uppercase;letter-spacing:.21em;padding-left:.12rem}
+.top{background:white}.header{min-height:86px}
+.header nav a{padding:.6rem .45rem}.header nav a[aria-current]{border-bottom:2px solid var(--blue);text-decoration:none}
+#motion{width:40px;height:40px;border:1px solid var(--line);border-radius:50%;text-decoration:none;font-size:1rem}
+.social-row{display:flex;gap:1.25rem;margin-top:2rem;color:#cfd2db;font-size:.88rem}
+[data-area="contact"] .page-intro h1{max-width:16ch}
+.contact-form{background:var(--ink);color:white;padding:clamp(1.6rem,4vw,4rem);align-self:start}
+.contact-form form{margin-top:2rem;min-height:15rem;align-content:start}
+.contact-form form label{font-size:1.45rem}
+.contact-form input,.contact-form textarea,.contact-form select{font-size:1rem;background:white;color:var(--ink)}
+.contact-form .button{background:var(--citron);color:var(--ink)}.form-back{background:none;color:white;border:0;text-decoration:underline}
+.contact-form [role=status]{font-size:.8rem;color:var(--citron)}
+@media(min-width:941px){.header nav{border-inline:1px solid var(--line);padding-inline:1.2rem}}

@@ -55,14 +55,62 @@ if (filters) {
 
 const inquiry = document.querySelector('#inquiry')
 if (inquiry) {
-  const audience = document.querySelector('#audience')
-  const organisation = document.querySelector('#organisation')
-  if (new URLSearchParams(location.search).get('audience') === 'agency') audience.value = 'agency'
-  const syncAudience = () => {
+  const audience = inquiry.elements.audience
+  const organisation = inquiry.elements.organisation
+  const phone = inquiry.elements.phone
+  const questions = [...inquiry.querySelectorAll('label[data-answer]')]
+  const submit = inquiry.querySelector('[type=submit]')
+  const progress = document.createElement('p')
+  progress.setAttribute('role', 'status')
+  const back = document.createElement('button')
+  const next = document.createElement('button')
+  back.type = next.type = 'button'
+  back.textContent = 'Back'
+  next.textContent = 'Continue'
+  next.className = 'button navy'
+  back.className = 'form-back'
+  const actions = document.createElement('div')
+  actions.className = 'actions'
+  actions.append(back, next, submit)
+  inquiry.append(actions)
+  inquiry.prepend(progress)
+  inquiry.noValidate = true
+  let current = 0
+  const fieldFor = label => label.querySelector('input,select,textarea')
+  const steps = () => questions.filter(label => !fieldFor(label).disabled)
+
+  function show(focus) {
+    const visible = steps()
+    const active = visible[current]
+    for (const question of questions) question.hidden = question !== active
+    progress.textContent = 'Question ' + (current + 1) + ' of ' + visible.length
+    back.hidden = current === 0
+    next.hidden = current === visible.length - 1
+    submit.hidden = !next.hidden
+    if (focus) fieldFor(active).focus()
+  }
+
+  function validate(field) {
+    if (field.value && field.tagName !== 'SELECT') field.value = field.value.trim()
+    if (field === phone) {
+      const digits = phone.value.replace(/\D/g, '')
+      const valid = /^[+0-9().\s-]+$/.test(phone.value) && digits.length >= 7 && digits.length <= 15
+      phone.setCustomValidity(!phone.value || valid ? '' : 'Enter a phone number with 7 to 15 digits. You can include a country code.')
+    }
+    return field.checkValidity()
+  }
+
+  function advance() {
+    const field = fieldFor(steps()[current])
+    if (!validate(field)) return field.reportValidity()
+    current++
+    show(true)
+  }
+
+  function syncAudience() {
     const agency = audience.value === 'agency'
-    organisation.hidden = !agency
-    organisation.querySelector('input').required = agency
-    organisation.querySelector('input').disabled = !agency
+    organisation.disabled = !agency
+    organisation.required = agency
     const greeting = agency
       ? 'Hello Ropex International, I have a student referral. Could we discuss their shortlist and how we would coordinate the application?'
       : 'Hello Ropex International, I’m putting together my university shortlist. Could we discuss courses, costs and the next intake?'
@@ -71,22 +119,38 @@ if (inquiry) {
       url.searchParams.set('text', greeting)
       link.href = url
     }
+    show(false)
   }
+
+  if (new URLSearchParams(location.search).get('audience') === 'agency') audience.value = 'agency'
   audience.addEventListener('change', syncAudience)
-  syncAudience()
+  next.addEventListener('click', advance)
+  back.addEventListener('click', () => { current--; show(true) })
+  inquiry.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && !event.isComposing && event.target.tagName === 'INPUT' && !next.hidden) {
+      event.preventDefault()
+      advance()
+    }
+  })
   inquiry.addEventListener('submit', event => {
     event.preventDefault()
-    const details = new FormData(inquiry)
-    const subject = audience.value === 'agency' ? 'Agency inquiry' : 'Study-abroad inquiry'
-    const message = [
-      `Name: ${details.get('name')}`,
-      `Email: ${details.get('email')}`,
-      ...(details.has('organisation') ? [`Organisation: ${details.get('organisation')}`] : []),
-      '',
-      details.get('question'),
-    ].join('\r\n')
-    location.href = `mailto:ropexcolimited@outlook.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`
+    if (!next.hidden) return advance()
+    const visible = steps()
+    const invalid = visible.findIndex(label => !validate(fieldFor(label)))
+    if (invalid !== -1) {
+      current = invalid
+      show(true)
+      return fieldFor(visible[current]).reportValidity()
+    }
+    const answers = visible.map(label => {
+      const field = fieldFor(label)
+      const answer = field.tagName === 'SELECT' ? field.selectedOptions[0].text : field.value
+      return answer ? label.dataset.answer + ': ' + answer : ''
+    }).filter(Boolean)
+    const subject = audience.value === 'agency' ? 'Agency enquiry' : 'Study-abroad enquiry'
+    location.href = inquiry.action + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(answers.join('\r\n'))
   })
+  syncAudience()
 }
 
 for (const carousel of document.querySelectorAll('[data-card-carousel]')) {
@@ -131,47 +195,6 @@ if (campusView) {
     counter.textContent = [current + 1, slides.length].map(n => String(n).padStart(2,'0')).join(' / ')
     counter.setAttribute('aria-label', place + ', campus ' + (current + 1) + ' of ' + slides.length)
   })
-}
-
-if (inquiry) {
-  const labels = [...inquiry.querySelectorAll('label')]
-  const submit = inquiry.querySelector('[type=submit]')
-  const progress = document.createElement('p')
-  progress.setAttribute('role','status')
-  const back = document.createElement('button')
-  const next = document.createElement('button')
-  back.type = next.type = 'button'
-  back.textContent = 'Back'
-  next.textContent = 'Continue'
-  next.className = 'button navy'
-  back.className = 'form-back'
-  const actions = document.createElement('div')
-  actions.className = 'actions'
-  actions.append(back,next,submit)
-  inquiry.append(actions)
-  inquiry.prepend(progress)
-  let current = 0
-  const available = () => labels.filter(label => label.id !== 'organisation' || inquiry.elements.audience.value === 'agency')
-  function show(focus) {
-    const steps = available()
-    const active = steps[current]
-    labels.forEach(label => {label.hidden = label !== active})
-    progress.textContent = 'Question '+(current+1)+' of '+steps.length
-    back.hidden = current === 0
-    next.hidden = current === steps.length-1
-    submit.hidden = !next.hidden
-    if (focus) active.querySelector('input,select,textarea').focus()
-  }
-  function advance() {
-    if (available()[current].querySelector('input,select,textarea').reportValidity()) {current++;show(true)}
-  }
-  next.onclick = advance
-  back.onclick = () => {current--;show(true)}
-  inquiry.elements.audience.addEventListener('change',()=>show(false))
-  inquiry.addEventListener('keydown',event=>{
-    if(event.key==='Enter' && !next.hidden && event.target.tagName==='INPUT'){event.preventDefault();advance()}
-  })
-  show(false)
 }
 
 const processPanels = document.querySelectorAll('.route details')

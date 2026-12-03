@@ -64,8 +64,8 @@ if (inquiry) {
     organisation.querySelector('input').required = agency
     organisation.querySelector('input').disabled = !agency
     const greeting = agency
-      ? 'Hello Rompex International, I have a student referral. Could we discuss their shortlist and how we would coordinate the application?'
-      : 'Hello Rompex International, I’m putting together my university shortlist. Could we discuss courses, costs and the next intake?'
+      ? 'Hello Ropex International, I have a student referral. Could we discuss their shortlist and how we would coordinate the application?'
+      : 'Hello Ropex International, I’m putting together my university shortlist. Could we discuss courses, costs and the next intake?'
     for (const link of document.querySelectorAll('a[href^="https://wa.me/"]')) {
       const url = new URL(link.href)
       url.searchParams.set('text', greeting)
@@ -182,3 +182,46 @@ for (const panel of processPanels) {
     }
   })
 }
+
+if (new URLSearchParams(location.search).get('demo') === 'ratings') {
+  const intro = document.querySelector('.story-intro')
+  if (intro) intro.append(' Demo stars are illustrative.')
+  for (const stars of document.querySelectorAll('[data-demo-stars]')) {
+    const score = Math.random() < 0.5 ? 4 : 5
+    stars.textContent = '★'.repeat(score) + '☆'.repeat(5-score)
+    stars.setAttribute('role','img')
+    stars.setAttribute('aria-label','Demo rating: '+score+' out of 5')
+    stars.hidden = false
+  }
+}
+
+function enableScrollReveals() {
+  const preference = matchMedia('(prefers-reduced-motion: reduce)')
+  if (!('IntersectionObserver' in window) || !Element.prototype.animate) return
+  const targets = document.querySelectorAll('main :is(h1,h2,h3,p,figure,li,details,article,.button,.filters,.contact-form,.institution-mark,[data-university],.numbers-grid>a), footer .footer-grid>*, footer .social-row, footer .footer-base, footer .copyright')
+  const offsets = [[-22,0,-0.7],[0,20,0.5],[22,0,0.7],[0,-15,-0.4]]
+  const order = new Map()
+  const running = new Set()
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue
+      const element = entry.target
+      observer.unobserve(element)
+      if (preference.matches || element.contains(document.activeElement)) continue
+      const [x,y,angle] = offsets[order.get(element) % offsets.length]
+      const effect = element.animate([
+        {opacity:0.25,transform:'translate('+x+'px,'+y+'px) rotate('+angle+'deg)'},
+        {opacity:1,transform:'none'}
+      ], {duration:440,easing:'cubic-bezier(.2,.72,.25,1)'})
+      running.add(effect)
+      effect.finished.catch(()=>{}).finally(()=>running.delete(effect))
+    }
+  }, {threshold:0.01})
+  for (const element of targets) {
+    if (element.closest('.cover-slide,.track') || element.parentElement.closest('article,li,details,.contact-form,[data-university],.numbers-grid>a')) continue
+    order.set(element,order.size)
+    observer.observe(element)
+  }
+  preference.addEventListener('change',()=>{if(preference.matches) for(const effect of running) effect.cancel()})
+}
+enableScrollReveals()

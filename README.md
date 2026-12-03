@@ -1,16 +1,16 @@
-# Rompex website
+# Ropex website
 
 Static site generated with Node.js. Run `npm run build` and serve `dist/` from the root of a static host. For local review, use `python3 -m http.server 8000 --directory dist`.
 
 ## Deployment
 
-Vercel tracks the `rompex-website` branch. Use `npm run build` as the build command and `dist` as the output directory. The normal build includes the same campus photography and university marks as the reference build. Image files are served directly from `public/media`. Photo source links are listed at `/image-credits/`; the full asset manifest is `media.json`. University marks identify institutions and do not imply a partnership.
+The V2 Vercel project tracks the `rompex-atlas-v2` branch. Use `npm run build` as the build command and `dist` as the output directory. The normal build includes the same campus photography and university marks as the reference build. Image files are served directly from `public/media`. Photo source links are listed at `/image-credits/`; the full asset manifest is `media.json`. University marks identify institutions and do not imply a partnership.
 
 ## Content and contact
 
 Add up to five approved testimonial records to `testimonials` in `content.mjs`, with `quote`, `name`, and optional `context`. The homepage omits the section while the list is empty.
 
-WhatsApp opens a chooser for the two Rompex numbers. The inquiry form and consultation currently open email drafts. Live Typeform and Cal.com integrations need the organisation's form and booking URLs.
+WhatsApp opens a conversation with the messaging number. The calling number uses a telephone link. The inquiry form and consultation currently open email drafts. Live Typeform and Cal.com integrations need the organisation's form and booking URLs.
 
 Configure the optional public URLs as Vercel environment variables and redeploy.
 

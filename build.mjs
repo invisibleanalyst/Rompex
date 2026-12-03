@@ -134,10 +134,13 @@ function destinationCards() {
     return `<article><a href="/destinations/${c.slug}/">${photo(c.image,c.campus)}<div class="destination-label"><h3>${c.name}</h3><small>${count} ${count===1?'university':'universities'}</small></div></a></article>`
   }).join('')}</div>`
 }
-const steps = `<section class="wrap section journey steps"><div>${kicker('From first call to application')}<h2>Your next <em>steps.</em></h2></div><ol role="list">
-  <li><span class="step-index" aria-hidden="true">01</span><h3>Tell us your plans</h3><p>Bring your grades, a budget range and the subjects you would like to study.</p></li>
-  <li><span class="step-index" aria-hidden="true">02</span><h3>Build a shortlist</h3><p>Compare course modules, the cost of a term and where you would live.</p></li>
-  <li><span class="step-index" aria-hidden="true">03</span><h3>Prepare to apply</h3><p>Check the entry requirements and deadlines for each course on your list.</p></li></ol></section>`
+const steps = `<section id="application-route" class="section wrap route" aria-labelledby="route-title">
+  <header><h2 id="route-title">From first call<br>to application.</h2>${link('Book a free consultation','/contact/#consultation','button navy')}</header>
+  <ol role="list">
+    <li><span aria-hidden="true">01</span><h3>Set your brief</h3><p>Bring your grades, your budget and a subject you’d like to study.</p></li>
+    <li><span aria-hidden="true">02</span><h3>Compare your options</h3><p>Put courses side by side. Compare the modules, tuition and cost of living near each campus.</p></li>
+    <li><span aria-hidden="true">03</span><h3>Prepare to apply</h3><p>Check entry requirements, list the documents you need and mark each course deadline.</p></li>
+  </ol></section>`
 page('/','Study abroad from Nairobi',`${cover()}${carousel}<section class="section paper"><div class="wrap"><div class="section-top"><div>${kicker('Destination guides')}<h2>Around the <em>world.</em></h2></div>${link('All destinations','/destinations/')}</div>${destinationCards()}</div></section>${metricsSection}${storiesSection}${testimonialSection()}${fieldnotesPreview}${steps}${band('Referring a student?','Discuss your student’s shortlist and how you’d like to handle referrals and application updates.','/contact/?audience=agency')}`)
 const filters = [...directoryDestinations].sort((a,b)=>country(a).localeCompare(country(b)))
 page('/destinations/','Destinations',`${intro('The destination atlas','Where to <em>study.</em>','Start with a campus guide, or choose a country to see its universities.')}<section class="wrap destination-feature"><h2>Featured destinations</h2>${destinationCards()}</section><section class="wrap section country-index"><div>${kicker('University directory')}<h2>Browse by <em>country.</em></h2></div><ul>${filters.map(code=>{

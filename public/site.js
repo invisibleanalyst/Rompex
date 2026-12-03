@@ -6,6 +6,28 @@ menu.addEventListener('click', () => {
   menu.setAttribute('aria-expanded', String(navigation.classList.toggle('open')))
 })
 
+const header = document.querySelector('.top')
+const root = document.documentElement
+let scrollFrame = 0
+function updateHeader() {
+  scrollFrame = 0
+  const scrollable = root.scrollHeight - root.clientHeight
+  const progress = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0
+  header.classList.toggle('is-scrolled', window.scrollY > 8)
+  header.style.setProperty('--page-scroll', progress)
+}
+function queueHeaderUpdate() {
+  if (!scrollFrame) scrollFrame = requestAnimationFrame(updateHeader)
+}
+function measureHeader() {
+  root.style.setProperty('--header-height', header.offsetHeight + 'px')
+  queueHeaderUpdate()
+}
+measureHeader()
+if ('ResizeObserver' in window) new ResizeObserver(measureHeader).observe(header)
+window.addEventListener('resize', measureHeader)
+window.addEventListener('scroll', queueHeaderUpdate, {passive:true})
+
 const motion = document.querySelector('#motion')
 if (motion) {
   const track = document.querySelector('.track')

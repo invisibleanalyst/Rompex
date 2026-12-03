@@ -21,7 +21,7 @@ function httpsSetting(name) {
 const inquiryUrl = httpsSetting('ROMPEX_TYPEFORM_URL')
 const consultationUrl = httpsSetting('ROMPEX_CAL_STUDENT_URL')
 const agencyUrl = httpsSetting('ROMPEX_CAL_AGENCY_URL')
-const nav = [['Destinations','/destinations/'],['Universities','/universities/'],['Services','/services/'],['Fieldnotes','/fieldnotes/'],['About','/about/'],['Contact','/contact/']]
+const nav = [['Services','/services/'],['Destinations','/destinations/'],['Universities','/universities/'],['Fieldnotes','/fieldnotes/'],['About','/about/'],['Contact','/contact/']]
 const output = preview ? 'dist-reference' : 'dist'
 const escape = value => String(value).replace(/[&<>"']/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]))
 const slug = value => value.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu,'').replace(/[^a-z0-9]+/g,'-').replace(/-$/,'')
@@ -217,7 +217,7 @@ function referenceList(sources) {
 }
 function askRopex(title, detail, prompt) {
   const chat = 'https://wa.me/254784115454?text='+encodeURIComponent('Hello Ropex International, '+prompt)
-  return `<section class="reader-help"><div class="wrap"><div><h2>${escape(title)}</h2><p>${escape(detail)}</p></div><div class="actions"><a class="button whatsapp" href="${escape(chat)}"><img src="/whatsapp.svg" width="18" height="18" alt="">Ask on WhatsApp</a>${link('Book a free consultation',consultationUrl ? escape(consultationUrl) : '/contact/#consultation','button reader-book')}</div></div></section>`
+  return `<section class="reader-help"><div class="wrap"><div><h2>${escape(title)}</h2><p>${escape(detail)}</p></div><div class="actions"><a class="button whatsapp" href="${escape(chat)}"><img src="/whatsapp.svg" width="18" height="18" alt="">Ask on WhatsApp</a>${link('Book a free consultation',consultationUrl ? escape(consultationUrl) : '/contact/#consultation','button navy reader-book')}</div></div></section>`
 }
 const campusImages = {'University of Galway':'galway-hardiman.jpg','University of British Columbia':'ubc-vancouver.jpg','University of Manitoba':'manitoba-fort-garry.jpg','Rowan University':'rowan-autumn.jpg','University of Lethbridge':'lethbridge-campus.jpg','Abu Dhabi University':'abu-dhabi-campus.jpg'}
 for (const u of universities) {

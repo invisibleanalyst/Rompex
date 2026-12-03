@@ -38,7 +38,7 @@ figcaption{position:absolute;bottom:.7rem;left:.7rem;max-width:calc(100% - 1.4re
 .button:hover{filter:brightness(.93)}
 .navy{background:var(--navy);color:white}
 .citron{background:var(--citron);color:var(--ink)}
-.whatsapp{background:#00df6a;color:#081a2f}
+.whatsapp{background:#73e06c;color:#081a2f}
 .whatsapp img{width:18px;height:18px}
 .menu{display:none}
 .kicker,.eyebrow,.cover-slide figcaption>span,.destination-label small{font-size:.78rem;font-weight:650;letter-spacing:.106em;text-transform:uppercase;line-height:1.4}
@@ -397,7 +397,8 @@ main,footer{overflow-x:clip}
 .reader-help>.wrap,.reader-related{display:flex;justify-content:space-between;align-items:center;gap:2rem;padding-block:clamp(3rem,5vw,5rem)}
 .reader-help h2{max-width:26ch}.reader-help p{margin-top:.9rem;max-width:56ch;line-height:1.55;color:#ececf6}
 .reader-help .actions{gap:.7rem;flex-shrink:0}
-.reader-book{background:var(--citron);color:var(--ink)}
+.reader-help .reader-book{border-color:#ffffffa8}
+.reader-help .reader-book:hover{background:#383e72}
 .reader-related>div{display:grid;gap:.85rem;max-width:50ch}
 .library-head>.wrap{display:grid;grid-template-columns:1.3fr 1fr;align-items:end;column-gap:2rem;padding-block:clamp(3.1rem,6vw,6rem)}
 .library-head .kicker{grid-column:1/-1}.library-head h1{font-size:clamp(4.3rem,9vw,9rem)}.library-head h1 span{color:var(--citron)}
@@ -436,3 +437,14 @@ main,footer{overflow-x:clip}
 .reader-comparison thead{background:var(--navy);color:white}
 .reader-comparison tbody tr:last-child{font-weight:700;background:var(--paper)}
 .reader-comparison>p{margin-top:1rem;color:var(--muted)}
+
+/* Keep navigation available without shifting the page as it scrolls. */
+html{scroll-padding-top:var(--header-height, 126px)}
+.top{position:sticky;top:0;z-index:8;transition:box-shadow 200ms ease}
+.top.is-scrolled{box-shadow:0 5px 20px #191f3119}
+.top::after{content:"";position:absolute;inset:auto 0 -1px;height:2px;background:var(--blue);transform-origin:left;transform:scaleX(var(--page-scroll, 0));pointer-events:none}
+.reader-nav{top:calc(var(--header-height, 86px) + 1.5rem)}
+.service-manual nav{top:calc(var(--header-height, 86px) + 2rem)}
+@media(max-width:780px){.reader-nav{top:auto}}
+@media(max-width:600px){.service-manual nav{top:auto}}
+@media(prefers-reduced-motion:reduce){.top{transition:none}.top::after{display:none}}

@@ -252,7 +252,7 @@ h1 em,h2 em,.cover h1 em,.step-index,.numbers-grid strong{font-family:var(--disp
 .wordmark{flex-direction:column;align-items:flex-start;gap:.18rem}
 .wordmark small{font:650 .68rem/1 var(--sans);text-transform:uppercase;letter-spacing:.21em;padding-left:.12rem}
 .top{background:white}.header{min-height:86px}
-.header nav a{padding:.6rem .45rem}.header nav a[aria-current]{border-bottom:2px solid var(--blue);text-decoration:none}
+.header nav a{padding:.6rem .45rem}.header nav a[aria-current]{text-decoration:underline;text-decoration-color:var(--blue);text-decoration-thickness:2px;text-underline-offset:.45em}
 #motion{width:40px;height:40px;border:1px solid var(--line);border-radius:50%;text-decoration:none;font-size:1rem}
 .social-row{display:flex;gap:1.25rem;margin-top:2rem;color:#cfd2db;font-size:.88rem}
 [data-area="contact"] .page-intro h1{max-width:16ch}
@@ -262,7 +262,7 @@ h1 em,h2 em,.cover h1 em,.step-index,.numbers-grid strong{font-family:var(--disp
 .contact-form input,.contact-form textarea,.contact-form select{font-size:1rem;background:white;color:var(--ink)}
 .contact-form .button{background:var(--citron);color:var(--ink)}.form-back{background:none;color:white;border:0;text-decoration:underline}
 .contact-form [role=status]{font-size:.8rem;color:var(--citron)}
-@media(min-width:941px){.header nav{border-inline:1px solid var(--line);padding-inline:1.2rem}}
+@media(min-width:941px){.header nav{padding-inline:1.2rem}}
 .route header{display:flex;align-items:end;justify-content:space-between;gap:2rem;margin-bottom:clamp(2rem,4vw,4rem)}
 .route h2{letter-spacing:-.06em;line-height:.98}
 .route ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));list-style:none;padding:0;background:var(--paper)}

@@ -119,3 +119,22 @@ for (const carousel of document.querySelectorAll('[data-card-carousel]')) {
   window.addEventListener('resize', syncQuotes)
   syncQuotes()
 }
+
+const campusView = document.querySelector('.campus-view')
+if (campusView) {
+  const slides = [...campusView.querySelectorAll('.cover-slide')]
+  const controls = campusView.querySelector('.slide-controls')
+  const counter = controls.querySelector('output')
+  let current = 0
+  controls.hidden = slides.length < 2
+  controls.addEventListener('click', event => {
+    const button = event.target.closest('[data-cover-step]')
+    if (!button) return
+    slides[current].hidden = true
+    current = (current + Number(button.dataset.coverStep) + slides.length) % slides.length
+    slides[current].hidden = false
+    const place = slides[current].querySelector('figcaption span').textContent
+    counter.textContent = [current + 1, slides.length].map(n => String(n).padStart(2,'0')).join(' / ')
+    counter.setAttribute('aria-label', place + ', campus ' + (current + 1) + ' of ' + slides.length)
+  })
+}

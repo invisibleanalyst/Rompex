@@ -2,6 +2,7 @@ import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { countries, articles, testimonials, studentStories } from './content.mjs'
 
+const profiles = JSON.parse(readFileSync("profile-notes.json","utf8"))
 const universities = JSON.parse(readFileSync('universities.json', 'utf8'))
 const preview = process.argv.includes('--reference')
 const media = JSON.parse(readFileSync('media.json', 'utf8'))
@@ -38,17 +39,17 @@ const socialGlyphs = {
 }
 const socials = ['Instagram','LinkedIn','Facebook'].map(name=>{
   const url = httpsSetting('ROMPEX_'+name.toUpperCase()+'_URL')
-  const icon = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${socialGlyphs[name]}</svg>${name}`
-  return url ? link(icon,escape(url)) : `<span>${icon}</span>`
+  const icon = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${socialGlyphs[name]}</svg>`
+  return url ? `<a href="${escape(url)}" aria-label="${name}">${icon}</a>` : `<span role="img" aria-label="${name}" title="${name}">${icon}</span>`
 }).join('')
 function layout(title, content, path) {
   const links = nav.map(([label,href]) => `<a href="${href}" ${path.startsWith(href) ? 'aria-current="true"' : ''}>${label}</a>`).join('')
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Study-abroad guidance for students, families and agencies from Rompex in Westlands, Nairobi."><title>${escape(title)} · Rompex International</title><link rel="stylesheet" href="/style.css"><script defer src="/site.js"></script></head><body><a class="skip" href="#main">Skip to content</a><header class="top"><div class="wrap header">${wordmark}<button class="menu" aria-expanded="false" aria-controls="navigation">Menu <span aria-hidden="true">☰</span></button><nav id="navigation" aria-label="Main navigation">${links}</nav><div class="header-actions"><a class="button navy" href="/contact/#consultation">Free consultation</a><a class="button whatsapp" href="${whatsappUrl}"><img src="/whatsapp.svg" width="18" height="18" alt="">WhatsApp</a></div></div></header><main id="main" data-area="${path.split('/')[1] || 'home'}">${content}</main><footer><div class="wrap footer-grid"><div>${wordmark}<p>Study-abroad guidance<br>Westlands, Nairobi, Kenya</p></div><nav aria-label="Footer navigation">${links}</nav><div><a href="/contact/?audience=agency">For education agencies</a><p><a href="mailto:${email}">${email}</a></p><small>Rompex International Ltd</small><br><a class="media-credit" href="/image-credits/">Image credits</a></div></div><div class="wrap social-row" aria-label="Social channels">${socials}</div><div class="wrap footer-base"><span>${globe} Westlands, Nairobi</span><a href="#main">Back to top ↑</a></div></footer></body></html>`
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Study-abroad guidance for students, families and agencies from Rompex in Westlands, Nairobi."><title>${escape(title)} - Rompex International</title><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/style.css"><script defer src="/site.js"></script></head><body><a class="skip" href="#main">Skip to content</a><header class="top"><div class="wrap header">${wordmark}<button class="menu" aria-expanded="false" aria-controls="navigation">Menu <span aria-hidden="true">☰</span></button><nav id="navigation" aria-label="Main navigation">${links}</nav><div class="header-actions"><a class="button navy" href="/contact/#consultation">Free consultation</a><a class="button whatsapp" href="${whatsappUrl}"><img src="/whatsapp.svg" width="18" height="18" alt="">WhatsApp</a></div></div></header><main id="main" data-area="${path.split('/')[1] || 'home'}">${content}</main><footer><div class="wrap footer-grid"><div>${wordmark}<p>Study-abroad guidance<br>Westlands, Nairobi, Kenya</p></div><nav aria-label="Footer navigation">${links}</nav><div><a href="/contact/?audience=agency">For education agencies</a><p><a href="mailto:${email}">${email}</a></p></div></div><div class="wrap social-row" aria-label="Social channels">${socials}</div><div class="wrap footer-base"><span>${globe} Westlands, Nairobi</span><a href="#main">Back to top ↑</a></div><p class="wrap copyright">© 2026 Rompex International. All Rights Reserved.</p></footer></body></html>`
 }
 function page(path,title,body) {
   const file = join(output,path,'index.html')
   mkdirSync(dirname(file),{recursive:true})
-  writeFileSync(file,layout(title,body,path))
+  writeFileSync(file,layout(title,body,path).replaceAll('—',' - ').replaceAll(' · ',' - '))
 }
 const intro = (section,title,summary) => `<header class="wrap page-intro">${kicker(section)}<h1>${title}</h1><p class="lead">${summary}</p></header>`
 const band = (title,copy,href='/contact/',label='Let’s talk') => `<section class="band"><div class="wrap band-inner"><div>${kicker('Rompex International')}<h2>${title}</h2></div><div><p>${copy}</p>${link(label,href,'button citron')}</div></div></section>`
@@ -113,7 +114,7 @@ const storiesSection = `<section class="section wrap student-stories" aria-label
       <img src="${portraits[story.image] || `/media/students/${story.photo}.webp`}" alt="" loading="lazy" width="560" height="340">
       <div class="story-body">
         <p class="eyebrow">${escape(story.origin)} · ${escape(story.university)}</p>
-        <h3>${escape(story.name)}</h3><p class="story-topic">${escape(story.title)}</p>
+        <h3>${escape(story.name)}</h3><small class="rating-status"><span aria-hidden="true">☆☆☆☆☆</span> Rompex rating: not provided</small><p class="story-topic">${escape(story.title)}</p>
         <p>${escape(story.summary)}</p>
 
         ${link('Read the original profile',escape(story.source))}
@@ -173,15 +174,32 @@ for (const u of universities) {
     ? institutionLinks(neighbours.slice(0,3))
     : link('Explore all universities','/universities/')
   const student = studentStories.find(story=>story.university===u.name)
-  page(`/universities/${slug(u.name)}/`,u.name,`<header class="institution"><div class="wrap institution-head"><div>${link('University directory','/universities/')}${kicker(country(u.country))}<h1>${escape(u.name)}</h1></div><div class="institution-mark"><img src="${media[u.mark].file}" alt="${escape(u.name)} logo"></div></div></header>${img ? `<div class="wrap wide-image">${photo(img,u.name,true)}</div>` : ''}<section class="section wrap journey"><h2>Questions worth asking</h2><ol><li><h3>Which campus delivers the course?</h3></li><li><h3>What are the fees and entry requirements?</h3></li><li><h3>What accommodation and student support are available?</h3></li></ol></section><section class="paper section"><div class="wrap journey"><div>${kicker('Continue your shortlist')}<h2>Explore <em>further.</em></h2></div><div class="related-content">
+  page(`/universities/${slug(u.name)}/`,u.name,`<header class="institution"><div class="wrap institution-head"><div>${link('University directory','/universities/')}${kicker(country(u.country))}<h1>${escape(u.name)}</h1></div><div class="institution-mark"><img src="${media[u.mark].file}" alt="${escape(u.name)} logo"></div></div></header>${img ? `<div class="wrap wide-image">${photo(img,u.name,true)}</div>` : ''}<section class="section wrap journey"><div><h2>Planning your studies</h2><p class="profile-overview">${escape(profiles[u.name].overview)}</p>${link('University source',escape(profiles[u.name].source))}</div><div class="study-tools">
+<details open><summary>Match the course to your plans</summary><p>Find the current course outline for your intake. Pick one required module and one elective you would want to take. Check their prerequisites, assessment methods and teaching locations. Save the course link alongside the date you checked it.</p></details>
+<details><summary>Build a first-term budget</summary><p>Make two columns: amounts due before arrival and costs paid during term. Include the tuition deposit, housing deposit, equipment and local travel. Ask which deposits count toward the final bill so you avoid counting them twice.</p></details>
+<details><summary>Prepare a question for admissions</summary><p>Include your qualification, intended course and start date. Ask which documents can be submitted now and which may follow final results. Keep the reply with your offer so you can return to the exact conditions.</p></details></div></section><section class="paper section"><div class="wrap journey"><div>${kicker('Continue your shortlist')}<h2>Explore <em>further.</em></h2></div><div class="related-content">
     ${student ? `<p>${link('Student perspective · '+escape(student.name),escape(student.source))}</p>` : ''}
     ${guide ? `<p>${link('Study in '+guide.name,'/destinations/'+guide.slug+'/')}</p>` : ''}
     ${neighbours.length ? `<h3>Also in ${country(u.country)}</h3>` : ''}${more}</div></div></section>${band('Want to discuss this university?','Bring the course you’re considering and what you want to know.','/contact/')}`)
 }
 page('/fieldnotes/','Fieldnotes',`${intro('The Rompex reading room','Fieldnotes<span class="blue-dot">.</span>','Practical reading for the decisions between choosing a course and arriving on campus.')}<section class="wrap journal-index" aria-label="All Fieldnotes guides">${articleCards()}</section>`)
 
+const exercises = {
+ 'first-consultation': [
+ ['Prepare a one-page academic summary','List your qualification, subjects and grades. Mark predicted results separately and note when final results are due. Pick a subject you enjoyed and one assignment that explains why. That gives the representative something concrete to use when comparing courses.'],
+ ['Work backwards from your preferred intake','Put your last exam, results release and earliest travel date on a calendar. If the dates overlap an application deadline, ask which documents the university accepts provisionally. Leave the call with a named action and a date for following up.'],
+ ['Agree on a spending limit','Write down what your family can pay before departure and what is available per term. Separate confirmed funds from a scholarship you intend to apply for. Ask for two courses that work within the confirmed amount.']],
+ 'comparing-offers': [
+ ['Build an offer comparison sheet','Give each offer its own column. Copy the exact condition, evidence required, acceptance deadline and deposit terms from the letter. If a condition refers to a final grade, ask admissions what happens if results arrive after the reply deadline.'],
+ ['Compare like with like','For example, an illustrative annual tuition of 18,000 plus housing of 700 for ten months totals 25,000 in the same currency before other costs. Repeat for the second offer using the same time period. Check whether any scholarship renews each year and whether the deposit is credited toward tuition.'],
+ ['Test the difference between two similar degrees','Choose a skill you want to graduate with. Find the module that teaches it in each degree, its assessment and whether entry is guaranteed or competitive. If a placement is advertised, ask who arranges it and what happens if a place is unavailable.']],
+ 'campus-visit': [
+ ['Rehearse a weekday','Start at a realistic housing option and trace the route to a morning class. Include the walk from the bus stop and the return trip after an evening lab. On a virtual visit, use the campus map and ask a student how the route feels after dark.'],
+ ['Visit a room you would actually use','Choose a studio, lab or library connected to your subject. Ask about booking, induction, opening hours and equipment loans. Write down one example of what a first-year student can do independently in that space.'],
+ ['Leave with two contacts','Find the academic support desk and the housing contact. Ask how a new student would arrange help in their first week. After the visit, list one thing you saw, one thing someone told you and one point you still need confirmed.']]
+}
 for (const a of articles) {
-  page(`/fieldnotes/${a.slug}/`,a.title,`${intro(link('Fieldnotes','/fieldnotes/')+' / '+topics[articles.indexOf(a)],a.title,a.summary)}<div class="wrap wide-image">${photo(a.image,a.campus,true)}</div><div class="wrap article-layout section"><nav aria-label="In this guide">${kicker('In this guide')}<ol>${a.sections.map(([heading])=>`<li><a href="#${slug(heading)}">${heading}</a></li>`).join('')}</ol></nav><article class="reading">${a.sections.map(([heading,copy])=>`<section id="${slug(heading)}"><h2>${heading}</h2><p>${copy}</p></section>`).join('')}<p>${link('Back to Fieldnotes','/fieldnotes/')}</p></article></div>`)
+  page(`/fieldnotes/${a.slug}/`,a.title,`${intro(link('Fieldnotes','/fieldnotes/')+' / '+topics[articles.indexOf(a)],a.title,a.summary)}<div class="wrap wide-image">${photo(a.image,a.campus,true)}</div><div class="wrap article-layout section"><nav aria-label="In this guide">${kicker('In this guide')}<ol>${a.sections.map(([heading])=>`<li><a href="#${slug(heading)}">${heading}</a></li>`).join('')}</ol></nav><article class="reading">${a.sections.map(([heading,copy],i)=>`<section id="${slug(heading)}"><h2>${heading}</h2><p>${copy}</p><details class="guide-exercise"><summary>${exercises[a.slug][i][0]}</summary><p>${exercises[a.slug][i][1]}</p></details></section>`).join('')}<p>${link('Back to Fieldnotes','/fieldnotes/')}</p></article></div>`)
 }
 page('/about/','About',`<section class="about-cover"><div class="about-copy">${kicker(globe+' About Rompex International')}<h1>Based in Nairobi.<br><em>Looking abroad.</em></h1><p>We help students and families work out where to study, what it will cost and what they need to apply.</p>${link('Meet with a representative','/contact/#consultation','button navy')}</div>${photo('galway-hardiman.jpg','Hardiman Research Building · University of Galway, Ireland',true)}</section>
   <section class="wrap section journey about-audiences"><div>${kicker('Our work')}<h2>Who we <em>work with.</em></h2></div><ol><li><h3>Students</h3><p>Bring a subject you enjoy or a course you’re considering. We’ll help you compare what you’d study and where it could take you.</p></li><li><h3>Parents and guardians</h3><p>Work through the costs beyond tuition, from a housing deposit to the journey between home and campus.</p></li><li><h3>Education agencies</h3><p>Discuss a student referral, the information needed and who will keep your team updated.</p></li></ol></section>${band('Start in Westlands.','Speak to a Rompex representative about your next step.')}`)

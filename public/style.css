@@ -303,3 +303,15 @@ h1 em,h2 em,.cover h1 em,.step-index,.numbers-grid strong{font-family:var(--disp
 @media(max-width:940px){.student-stories .quotes{--slot:calc((100% - clamp(1rem,2.5vw,2.8rem))/2)}}
 @media(max-width:700px){.student-stories .quotes{--slot:100%}.journal .journal-grid,.journal .journal-card:first-child a{grid-template-columns:1fr}.journal .journal-card:first-child a{gap:.5rem}.route ol,.route li{display:block}.route summary{grid-template-columns:3.5rem 1fr;align-items:center;gap:.7rem;padding-right:1.5rem}.route summary>span{font-size:2.8rem}}
 @media(prefers-reduced-motion:reduce){.route li{transition:none}}
+.section{padding-block:clamp(4.4rem,8.3vw,9rem)}
+.band{padding-block:clamp(4.8rem,9vw,10rem)}
+.button,.menu{border-radius:7px}
+.social-row{gap:4px}.social-row>*{width:40px;height:40px;justify-content:center}
+footer .copyright{margin:1.3rem auto 0;color:#d6d9e2;font-size:.85rem}
+.rating-status{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem;margin-top:.7rem;color:var(--muted)}
+.rating-status span{letter-spacing:.06em;font-size:1.05rem}
+.profile-overview{margin:1.5rem 0;max-width:53ch}
+.study-tools details,.guide-exercise{border-top:1px solid var(--line);padding:1.1rem 0}
+.study-tools summary,.guide-exercise summary{cursor:pointer;font-weight:650}
+.study-tools p,.article-layout .reading .guide-exercise p{margin:1rem 0 0}
+.guide-exercise{margin-top:1.2rem}

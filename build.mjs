@@ -44,7 +44,7 @@ const socials = ['Instagram','LinkedIn','Facebook'].map(name=>{
 }).join('')
 function layout(title, content, path) {
   const links = nav.map(([label,href]) => `<a href="${href}" ${path.startsWith(href) ? 'aria-current="true"' : ''}>${label}</a>`).join('')
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Study-abroad guidance for students, families and agencies from Ropex in Westlands, Nairobi."><title>${escape(title)} - Ropex International</title><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/style.css"><script defer src="/site.js"></script></head><body><a class="skip" href="#main">Skip to content</a><header class="top"><div class="wrap header">${wordmark}<button class="menu" aria-expanded="false" aria-controls="navigation">Menu <span aria-hidden="true">☰</span></button><nav id="navigation" aria-label="Main navigation">${links}</nav><div class="header-actions"><a class="button navy" href="/contact/#consultation">Free consultation</a><a class="button whatsapp" href="${whatsappUrl}"><img src="/whatsapp.svg" width="18" height="18" alt="">WhatsApp</a></div></div></header><main id="main" data-area="${path.split('/')[1] || 'home'}">${content}</main><footer><div class="wrap footer-grid"><div>${wordmark}<p>Study-abroad guidance<br>Westlands, Nairobi, Kenya</p></div><nav aria-label="Footer navigation"><h2>Explore</h2>${links}</nav><div class="footer-contact"><h2>Contact</h2><a href="tel:+254792131719">Call +254 792 131 719</a><a href="${whatsappUrl}">WhatsApp +254 784 115 454</a><a href="mailto:${email}">${email}</a><a href="/contact/?audience=agency">Agency enquiries</a></div><div><h2>Social</h2><div class="social-row" aria-label="Social channels">${socials}</div></div></div><div class="wrap footer-base"><small>© 2026 Ropex International Ltd. All Rights Reserved.</small><a href="#main">Back to top ↑</a></div></footer></body></html>`
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Study-abroad guidance for students, families and agencies from Ropex in Westlands, Nairobi."><title>${escape(title)} - Ropex International</title><link rel="icon" sizes="96x96" type="image/png" href="/favicon-96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="icon" sizes="any" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/style.css"><script defer src="/site.js"></script></head><body><a class="skip" href="#main">Skip to content</a><header class="top"><div class="wrap header">${wordmark}<button class="menu" aria-expanded="false" aria-controls="navigation">Menu <span aria-hidden="true">☰</span></button><nav id="navigation" aria-label="Main navigation">${links}</nav><div class="header-actions"><a class="button navy" href="/contact/#consultation">Free consultation</a><a class="button whatsapp" href="${whatsappUrl}"><img src="/whatsapp.svg" width="18" height="18" alt="">WhatsApp</a></div></div></header><main id="main" data-area="${path.split('/')[1] || 'home'}">${content}</main><footer><div class="wrap footer-grid"><div>${wordmark}<p>Study-abroad guidance<br>Westlands, Nairobi, Kenya</p></div><nav aria-label="Footer navigation"><h2>Explore</h2>${links}</nav><div class="footer-contact"><h2>Contact</h2><a href="tel:+254792131719">Call +254 792 131 719</a><a href="${whatsappUrl}">WhatsApp +254 784 115 454</a><a href="mailto:${email}">${email}</a><a href="/contact/?audience=agency">Agency enquiries</a></div><div><h2>Social</h2><div class="social-row" aria-label="Social channels">${socials}</div></div></div><div class="wrap footer-base"><small>© 2026 Ropex International Ltd. All Rights Reserved.</small><a href="#main">Back to top ↑</a></div></footer></body></html>`
 }
 function page(path,title,body) {
   const file = join(output,path,'index.html')
@@ -106,15 +106,20 @@ const homepageStories = [
   ...['ubc','galway','rowan'].map(photo=>studentStories.find(s=>s.photo===photo))
 ]
 const portraits = {rose:'https://www.studyaustralia.gov.au/adobe/dynamicmedia/deliver/dm-aid--f61603a1-1ba7-4466-acb6-7955637049a5/rose-mosero-3x2.jpg',angella:'https://www.studyaustralia.gov.au/adobe/dynamicmedia/deliver/dm-aid--9ca7635a-3c35-4d2b-81c0-e4d3618f7e8f/angella-ndaka.jpg'}
+const sampleRatings = [5,4,5,5,4]
+function sampleStars(score) {
+  const icons = Array.from({length:5},(_,i)=>`<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="${i<score?'#f5bc23':'none'}" stroke="#a67508" stroke-width="1.4"><path d="m12 2 3 6.3 7 1-5 5 1.2 7-6.2-3.4-6.2 3.4 1.2-7-5-5 7-1z"/></svg>`).join('')
+  return `<span class="rating-status" role="img" aria-label="Illustrative rating: ${score} out of 5" style="gap:2px">${icons}</span>`
+}
 const storiesSection = `<section class="section wrap student-stories" aria-labelledby="student-stories-heading" data-card-carousel>
   <div class="section-top"><div>${kicker('Student perspectives')}<h2 id="student-stories-heading">African students <em>abroad.</em></h2>
-  <p class="story-intro">Meet five graduates through their university and Study Australia profiles.</p></div>${carouselControls('student story')}</div>
+  <p class="story-intro">University and Study Australia profiles. Stars are design samples, not ratings submitted by these graduates.</p></div>${carouselControls('student story')}</div>
   <div class="quotes" tabindex="0" aria-label="Student stories">
-    ${homepageStories.map(story=>`<article class="story">
+    ${homepageStories.map((story,i)=>`<article class="story">
       <img src="${portraits[story.image] || `/media/students/${story.photo}.webp`}" alt="" loading="lazy" width="560" height="340">
       <div class="story-body">
         <p class="eyebrow">${escape(story.origin)} · ${escape(story.university)}</p>
-        <h3>${escape(story.name)}</h3><small class="rating-status" data-demo-stars hidden></small><p class="story-topic">${escape(story.title)}</p>
+        <h3>${escape(story.name)}</h3>${sampleStars(sampleRatings[i])}<p class="story-topic">${escape(story.title)}</p>
         <p>${escape(story.summary)}</p>
 
         ${link('Read the original profile',escape(story.source))}

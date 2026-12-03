@@ -183,18 +183,6 @@ for (const panel of processPanels) {
   })
 }
 
-if (new URLSearchParams(location.search).get('demo') === 'ratings') {
-  const intro = document.querySelector('.story-intro')
-  if (intro) intro.append(' Demo stars are illustrative.')
-  for (const stars of document.querySelectorAll('[data-demo-stars]')) {
-    const score = Math.random() < 0.5 ? 4 : 5
-    stars.textContent = '★'.repeat(score) + '☆'.repeat(5-score)
-    stars.setAttribute('role','img')
-    stars.setAttribute('aria-label','Demo rating: '+score+' out of 5')
-    stars.hidden = false
-  }
-}
-
 function enableScrollReveals() {
   const preference = matchMedia('(prefers-reduced-motion: reduce)')
   if (!('IntersectionObserver' in window) || !Element.prototype.animate) return

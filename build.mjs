@@ -212,12 +212,25 @@ function destinationCards() {
   }).join('')}</div>`
 }
 const accommodationWhatsApp = whatsappUrl.split('?')[0] + '?text=' + encodeURIComponent('Hello Ropex International, I’d like help booking accommodation in Europe. My destination city, dates and budget are: ')
-const accommodationPreview = band(
-  'Accommodation booking across Europe.',
-  'Need somewhere to stay? Tell us your destination, dates and budget. We’ll help you compare accommodation by location, total cost and booking terms before you commit.',
-  '/services/#accommodation-booking',
-  'Explore accommodation support'
-)
+const accommodationPreview = `<section class="accommodation-feature" aria-labelledby="accommodation-preview-title">
+  <div class="wrap accommodation-layout">
+    <div class="accommodation-copy">
+      ${kicker('Accommodation booking')}
+      <h2 id="accommodation-preview-title">Find a place to stay in Europe.</h2>
+      <p>Travelling for study or a visit? Ropex helps you compare places by location, total cost and booking terms, then guides you through the booking.</p>
+      ${link('Explore accommodation support','/services/#accommodation-booking','button navy')}
+    </div>
+    <aside class="accommodation-brief" aria-labelledby="accommodation-brief-title">
+      <h3 id="accommodation-brief-title">What to send us</h3>
+      <dl>
+        <div><dt>Destination</dt><dd>City or campus</dd></div>
+        <div><dt>Travel dates</dt><dd>Arrival and departure</dd></div>
+        <div><dt>Budget</dt><dd>Price range and currency</dd></div>
+      </dl>
+      ${link('Ask on WhatsApp',escape(accommodationWhatsApp))}
+    </aside>
+  </div>
+</section>`
 const accommodationService = `<section id="accommodation-booking" class="service-entry">
   ${kicker('Accommodation booking across Europe')}
   <h2>Find a place to stay before you travel.</h2>

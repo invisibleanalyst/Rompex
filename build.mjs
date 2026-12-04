@@ -25,7 +25,7 @@ const formspreeUrl = httpsSetting('ROPEX_FORMSPREE_URL') || (inquiryUrl ? '' : '
 if (formspreeUrl && !/^https:\/\/formspree\.io\/f\/[a-z0-9]+$/i.test(formspreeUrl)) {
   throw new Error('ROPEX_FORMSPREE_URL must be a Formspree form endpoint.')
 }
-const consultationUrl = httpsSetting('ROPEX_CAL_STUDENT_URL')
+const consultationUrl = httpsSetting('ROPEX_CAL_STUDENT_URL') || 'https://cal.com/ropex-international/free-consultation'
 const agencyUrl = httpsSetting('ROPEX_CAL_AGENCY_URL')
 const nav = [['Services','/services/'],['Destinations','/destinations/'],['Universities','/universities/'],['Fieldnotes','/fieldnotes/'],['About','/about/'],['Contact','/contact/']]
 const output = preview ? 'dist-reference' : 'dist'

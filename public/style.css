@@ -500,3 +500,6 @@ html{scroll-padding-top:var(--header-height, 126px)}
 .accommodation-brief dd{color:#eeeef5}
 .accommodation-brief>a{display:inline-block;margin-top:.9rem;color:var(--citron)}
 @media(max-width:720px){.accommodation-layout{grid-template-columns:1fr}}
+
+.accommodation-visual{min-width:0;display:grid;gap:.65rem}
+.accommodation-photo{display:block;width:100%;height:auto;aspect-ratio:2/1;object-fit:cover;object-position:center 45%;border-radius:.5rem}

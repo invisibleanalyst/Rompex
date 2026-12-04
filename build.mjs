@@ -220,7 +220,9 @@ const accommodationPreview = `<section class="accommodation-feature" aria-labell
       <p>Travelling for study or a visit? Ropex helps you compare places by location, total cost and booking terms, then guides you through the booking.</p>
       ${link('Explore accommodation support','/services/#accommodation-booking','button navy')}
     </div>
-    <aside class="accommodation-brief" aria-labelledby="accommodation-brief-title">
+    <div class="accommodation-visual">
+      <img class="accommodation-photo" src="/photos/settling-in-europe.webp" width="1200" height="800" loading="lazy" decoding="async" alt="Illustration of a student opening the curtains in a sunlit room, with a suitcase unpacked on the bed">
+      <aside class="accommodation-brief" aria-labelledby="accommodation-brief-title">
       <h3 id="accommodation-brief-title">What to send us</h3>
       <dl>
         <div><dt>Destination</dt><dd>City or campus</dd></div>
@@ -228,7 +230,8 @@ const accommodationPreview = `<section class="accommodation-feature" aria-labell
         <div><dt>Budget</dt><dd>Price range and currency</dd></div>
       </dl>
       ${link('Ask on WhatsApp',escape(accommodationWhatsApp))}
-    </aside>
+      </aside>
+    </div>
   </div>
 </section>`
 const accommodationService = `<section id="accommodation-booking" class="service-entry">

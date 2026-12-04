@@ -1,4 +1,5 @@
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 import { dirname, join } from 'node:path'
 import { readingGuides } from './reading-guides.mjs'
 import { institutionGuides } from './institution-guides.mjs'
@@ -32,6 +33,8 @@ const consultationUrl = httpsSetting('ROPEX_CAL_STUDENT_URL') || 'https://cal.co
 const agencyUrl = httpsSetting('ROPEX_CAL_AGENCY_URL')
 const nav = [['Services','/services/'],['Destinations','/destinations/'],['Universities','/universities/'],['Fieldnotes','/fieldnotes/'],['About','/about/'],['Contact','/contact/']]
 const output = preview ? 'dist-reference' : 'dist'
+const siteScript = readFileSync('public/site.js')
+const siteScriptName = `site-${createHash('sha256').update(siteScript).digest('hex').slice(0, 12)}.js`
 const escape = value => String(value).replace(/[&<>"']/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]))
 const bookingHref = consultationUrl ? escape(consultationUrl) : '/contact/#consultation'
 const slug = value => value.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu,'').replace(/[^a-z0-9]+/g,'-').replace(/-$/,'')
@@ -93,7 +96,7 @@ function searchMetadata(title, path) {
 
 function layout(title, content, path) {
   const links = nav.map(([label,href]) => `<a href="${href}" ${path.startsWith(href) ? 'aria-current="true"' : ''}>${label}</a>`).join('')
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${searchMetadata(title,path)}<title>${escape(title)} - Ropex International</title><link rel="icon" sizes="96x96" type="image/png" href="/favicon-96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="icon" sizes="any" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/style.css"><script defer src="/site.js"></script></head><body><a class="skip" href="#main">Skip to content</a><header class="top"><div class="wrap header">${wordmark}<button class="menu" aria-expanded="false" aria-controls="navigation">Menu <span aria-hidden="true">☰</span></button><nav id="navigation" aria-label="Main navigation">${links}</nav><div class="header-actions"><a class="button navy" href="${bookingHref}">Free consultation</a><a class="button whatsapp" href="${whatsappUrl}"><img src="/whatsapp.svg" width="18" height="18" alt="">WhatsApp</a></div></div></header><main id="main" data-area="${path.split('/')[1] || 'home'}">${content}</main><footer><div class="wrap footer-grid"><div>${wordmark}<p>Study-abroad guidance<br>Westlands, Nairobi, Kenya</p></div><nav aria-label="Footer navigation"><h2>Explore</h2>${links}</nav><div class="footer-contact"><h2>Contact</h2><a href="tel:+254792131719">Call +254 792 131 719</a><a href="${whatsappUrl}">WhatsApp +254 784 115 454</a><a href="mailto:${email}">${email}</a><a href="/contact/?audience=agency">Agency enquiries</a></div><div><h2>Social</h2><div class="social-row" aria-label="Social channels">${socials}</div></div></div><div class="wrap footer-base"><small>© 2026 Ropex International Ltd. All Rights Reserved.</small><a href="#main">Back to top ↑</a></div></footer></body></html>`
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${searchMetadata(title,path)}<title>${escape(title)} - Ropex International</title><link rel="icon" sizes="96x96" type="image/png" href="/favicon-96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="icon" sizes="any" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/style.css"><script defer src="/${siteScriptName}"></script></head><body><a class="skip" href="#main">Skip to content</a><header class="top"><div class="wrap header">${wordmark}<button class="menu" aria-expanded="false" aria-controls="navigation">Menu <span aria-hidden="true">☰</span></button><nav id="navigation" aria-label="Main navigation">${links}</nav><div class="header-actions"><a class="button navy" href="${bookingHref}">Free consultation</a><a class="button whatsapp" href="${whatsappUrl}"><img src="/whatsapp.svg" width="18" height="18" alt="">WhatsApp</a></div></div></header><main id="main" data-area="${path.split('/')[1] || 'home'}">${content}</main><footer><div class="wrap footer-grid"><div>${wordmark}<p>Study-abroad guidance<br>Westlands, Nairobi, Kenya</p></div><nav aria-label="Footer navigation"><h2>Explore</h2>${links}</nav><div class="footer-contact"><h2>Contact</h2><a href="tel:+254792131719">Call +254 792 131 719</a><a href="${whatsappUrl}">WhatsApp +254 784 115 454</a><a href="mailto:${email}">${email}</a><a href="/contact/?audience=agency">Agency enquiries</a></div><div><h2>Social</h2><div class="social-row" aria-label="Social channels">${socials}</div></div></div><div class="wrap footer-base"><small>© 2026 Ropex International Ltd. All Rights Reserved.</small><a href="#main">Back to top ↑</a></div></footer></body></html>`
 }
 function page(path,title,body) {
   indexablePaths.push(path)
@@ -340,6 +343,7 @@ page('/image-credits/','Image credits',`${intro('Sources','Image credits','Campu
     <p>Marks identify institutions in the directory. Their inclusion does not indicate a partnership with, or endorsement of, Ropex.</p>
   </section>`)
 cpSync('public',output,{recursive:true,filter: source=>!source.split('/').includes('reference')})
+writeFileSync(join(output, siteScriptName), siteScript)
 
 if (!preview) {
   const urls = indexablePaths.map(path => `  <url><loc>${escape(siteOrigin + path)}</loc></url>`).join('\n')

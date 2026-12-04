@@ -59,12 +59,12 @@ const socials = ['Instagram','LinkedIn','Facebook'].map(name=>{
 }).join('')
 const pageDescriptions = {
   '/': 'Explore study-abroad options with Ropex International in Westlands, Nairobi. Compare universities and destinations or request a free consultation.',
-  '/services/': 'Get help with course selection, study budgets, application preparation, comparing offers and education agency referrals.',
+  '/services/': 'Get study-abroad guidance in Westlands, Nairobi. Ropex International helps students compare courses, plan costs, prepare applications and review offers.',
   '/destinations/': 'Compare study destinations, campuses and the questions to ask before applying abroad.',
   '/universities/': 'Browse the Ropex university directory by country and read guides to comparing courses, campuses and costs.',
   '/fieldnotes/': 'Practical study-abroad guides for students in Kenya, from your first consultation to comparing offers and visiting campuses.',
   '/about/': 'Meet Ropex International, a study-abroad advisory service for students, families and agencies in Westlands, Nairobi.',
-  '/contact/': 'Contact Ropex International in Westlands, Nairobi. Send an enquiry, message on WhatsApp or request a free consultation.',
+  '/contact/': 'Book a free study-abroad consultation with Ropex International in Westlands, Nairobi. Discuss courses, entry requirements, study costs and next steps.',
 }
 
 function searchMetadata(title, path) {
@@ -118,9 +118,9 @@ function cover() {
   </figure>`).join('')
   return `<section class="cover"><div class="cover-copy">
     ${kicker( '<svg width="19" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M19 10c0 5-7 12-7 12S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.4"/></svg> Westlands · Nairobi' )}
-    <h1>Where will<br><em>you study?</em></h1>
-    <p>Find a course, a campus and a city that fit. Start your shortlist with Ropex in Westlands.</p>
-    <div class="actions">${link('Explore universities','/universities/','button citron')}${link('Let’s talk','/contact/')}</div>
+    <h1>Study abroad<br><em>from Nairobi.</em></h1>
+    <p>Ropex International helps students in Kenya compare universities, plan study costs and prepare to apply. Start your shortlist with our team in Westlands.</p>
+    <div class="actions">${link('Explore universities','/universities/','button citron')}${link('Free consultation','/contact/#consultation')}</div>
   </div><div class="campus-view" aria-label="Featured campuses">${slides}
     <div class="slide-controls" hidden><button type="button" data-cover-step="-1" aria-label="Previous campus">←</button><output aria-live="polite" aria-atomic="true">01 / ${pad(campusCover.length)}</output><button type="button" data-cover-step="1" aria-label="Next campus">→</button></div>
   </div></section>`
@@ -220,7 +220,7 @@ const servicePreview = `<section class="wrap section service-shelf" id="services
     <div class="tile-top">${serviceIcon(i)}<span aria-hidden="true">↗</span></div>
     <div class="tile-copy"><h3>${name}</h3><p>${serviceNotes[i]}</p></div></a>`).join('')}
   </div></section>`
-page('/services/','Services',`<header class="service-cover"><div class="wrap"><div>${kicker('Ropex International')}<h1>Study abroad<br>services.</h1><p>Bring the decision you’re working on. We’ll help you compare the options and work out what comes next.</p>${link('Book a free consultation',bookingHref,'button citron')}</div>
+page('/services/','Study Abroad Services in Westlands, Nairobi',`<header class="service-cover"><div class="wrap"><div>${kicker('Ropex International · Westlands, Nairobi')}<h1>Study abroad<br>guidance.</h1><p>Our team in Westlands helps students and families compare courses, plan study costs, prepare applications and review university offers.</p>${link('Explore the free consultation','/contact/#consultation','button citron')}</div>
   ${photo('lethbridge-campus.jpg','University of Lethbridge, Canada',true)}</div></header>
   <div class="wrap section service-manual"><nav aria-label="On this page">${kicker('On this page')}${services.map(([id,name],i)=>`<a href="#${id}">${serviceIcon(i)}${name}</a>`).join('')}</nav>
   <div>${services.map(([id,name,question,copy,outcome],i)=>`<section id="${id}" class="service-entry">${kicker(serviceIcon(i)+name)}<h2>${question}</h2><p>${copy}</p>
@@ -331,10 +331,10 @@ const enquiryForm = `<p id="form-note">${formspreeUrl ? 'Send your enquiry to Ro
   </div>` : ''}`
 const consultationCard = `<section id="consultation" class="consultation-card" aria-labelledby="consultation-title">
   <h2 id="consultation-title">Book a free consultation</h2>
-  <p>Talk through your shortlist, entry requirements and what you’ll need to apply.</p>
+  <p>Students and parents can bring a shortlist or start with a subject, a budget or an intake in mind. We’ll talk through course options, entry requirements and application deadlines so you know what to check next.</p>
   ${link(consultationUrl ? 'Choose a time <span aria-hidden="true">↗</span>' : 'Request a time by email',consultationUrl ? bookingHref : `mailto:${email}?subject=Free%20consultation`,'button navy')}
 </section>`
-page('/contact/','Contact',`${intro('Contact Ropex International','What’s on your shortlist?','Tell us where you are in the process. A representative in Westlands can help you work through the next decision.')}<div class="wrap contact-grid section">${consultationCard}<section class="contact-form"><h2>Your enquiry</h2>${inquiryUrl && !formspreeUrl ? `<p>Tell us what you’d like to discuss.</p>${link('Open inquiry form',escape(inquiryUrl),'button navy')}` : enquiryForm}</section><aside class="contact-details"><section><h2>Call Westlands</h2><a href="tel:+254792131719">+254 792 131 719</a></section><section id="whatsapp"><h2>Message on WhatsApp</h2><a href="${whatsappUrl}">+254 784 115 454</a></section>${agencyUrl ? `<section><h2>Agency call</h2>${link('Book a call',escape(agencyUrl))}</section>` : ''}<section><h2>Email</h2><a href="mailto:${email}">${email}</a></section></aside></div>`)
+page('/contact/','Free Study Abroad Consultation in Nairobi',`${intro('Ropex International · Westlands, Nairobi','Free study abroad consultation.','Speak with a Ropex adviser about studying abroad. Choose a time below or send an enquiry if you’d prefer a reply by email.')}<div class="wrap contact-grid section">${consultationCard}<section class="contact-form"><h2>Your enquiry</h2>${inquiryUrl && !formspreeUrl ? `<p>Tell us what you’d like to discuss.</p>${link('Open inquiry form',escape(inquiryUrl),'button navy')}` : enquiryForm}</section><aside class="contact-details"><section><h2>Call Westlands</h2><a href="tel:+254792131719">+254 792 131 719</a></section><section id="whatsapp"><h2>Message on WhatsApp</h2><a href="${whatsappUrl}">+254 784 115 454</a></section>${agencyUrl ? `<section><h2>Agency call</h2>${link('Book a call',escape(agencyUrl))}</section>` : ''}<section><h2>Email</h2><a href="mailto:${email}">${email}</a></section></aside></div>`)
 page('/image-credits/','Image credits',`${intro('Sources','Image credits','Campus photographs and university marks identify the institutions shown.') }
   <section class="wrap reading section">
     <h2>Campus photography</h2>

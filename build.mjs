@@ -21,6 +21,9 @@ function httpsSetting(name) {
   return url.href
 }
 const inquiryUrl = httpsSetting('ROPEX_TYPEFORM_URL')
+const canonicalSite = httpsSetting('ROPEX_SITE_URL') || 'https://ropex.co.ke'
+const siteOrigin = new URL(canonicalSite).origin
+const indexablePaths = []
 const formspreeUrl = httpsSetting('ROPEX_FORMSPREE_URL') || (inquiryUrl ? '' : 'https://formspree.io/f/maejwlkl')
 if (formspreeUrl && !/^https:\/\/formspree\.io\/f\/[a-z0-9]+$/i.test(formspreeUrl)) {
   throw new Error('ROPEX_FORMSPREE_URL must be a Formspree form endpoint.')
@@ -51,11 +54,49 @@ const socials = ['Instagram','LinkedIn','Facebook'].map(name=>{
   const icon = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${socialGlyphs[name]}</svg>`
   return url ? `<a href="${escape(url)}" aria-label="${name}">${icon}</a>` : `<span role="img" aria-label="${name}" title="${name}">${icon}</span>`
 }).join('')
+const pageDescriptions = {
+  '/': 'Explore study-abroad options with Ropex International in Westlands, Nairobi. Compare universities and destinations or request a free consultation.',
+  '/services/': 'Get help with course selection, study budgets, application preparation, comparing offers and education agency referrals.',
+  '/destinations/': 'Compare study destinations, campuses and the questions to ask before applying abroad.',
+  '/universities/': 'Browse the Ropex university directory by country and read guides to comparing courses, campuses and costs.',
+  '/fieldnotes/': 'Practical study-abroad guides for students in Kenya, from your first consultation to comparing offers and visiting campuses.',
+  '/about/': 'Meet Ropex International, a study-abroad advisory service for students, families and agencies in Westlands, Nairobi.',
+  '/contact/': 'Contact Ropex International in Westlands, Nairobi. Send an enquiry, message on WhatsApp or request a free consultation.',
+}
+
+function searchMetadata(title, path) {
+  const article = articles.find(a => path === `/fieldnotes/${a.slug}/`)
+  const profile = universities.find(u => path === `/universities/${slug(u.name)}/`)
+  const description = pageDescriptions[path] || article?.summary || (profile && profiles[profile.name].overview) || `Explore ${title} with Ropex International in Nairobi.`
+  const meta = `<meta name="description" content="${escape(description)}">`
+  const url = escape(siteOrigin + path)
+  const share = `<link rel="canonical" href="${url}"><meta property="og:url" content="${url}"><meta property="og:title" content="${escape(title)} - Ropex International"><meta property="og:description" content="${escape(description)}"><meta property="og:site_name" content="Ropex International"><meta property="og:type" content="${article ? 'article' : 'website'}">`
+  if (path !== '/') return meta + share
+  const organisation = JSON.stringify({
+    '@context':'https://schema.org',
+    '@type':'Organization',
+    name:'Ropex International',
+    url:siteOrigin+'/',
+    logo:siteOrigin+'/apple-touch-icon.png',
+    telephone:'+254792131719',
+    address:{'@type':'PostalAddress',addressLocality:'Nairobi',addressCountry:'KE'},
+  }).replaceAll('<','\\u003c')
+  const website = JSON.stringify({
+    '@context':'https://schema.org',
+    '@type':'WebSite',
+    name:'Ropex International',
+    alternateName:'Ropex',
+    url:siteOrigin+'/',
+  })
+  return `${meta}${share}<script type="application/ld+json">${organisation}</script><script type="application/ld+json">${website}</script>`
+}
+
 function layout(title, content, path) {
   const links = nav.map(([label,href]) => `<a href="${href}" ${path.startsWith(href) ? 'aria-current="true"' : ''}>${label}</a>`).join('')
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Study-abroad guidance for students, families and agencies from Ropex in Westlands, Nairobi."><title>${escape(title)} - Ropex International</title><link rel="icon" sizes="96x96" type="image/png" href="/favicon-96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="icon" sizes="any" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/style.css"><script defer src="/site.js"></script></head><body><a class="skip" href="#main">Skip to content</a><header class="top"><div class="wrap header">${wordmark}<button class="menu" aria-expanded="false" aria-controls="navigation">Menu <span aria-hidden="true">☰</span></button><nav id="navigation" aria-label="Main navigation">${links}</nav><div class="header-actions"><a class="button navy" href="${bookingHref}">Free consultation</a><a class="button whatsapp" href="${whatsappUrl}"><img src="/whatsapp.svg" width="18" height="18" alt="">WhatsApp</a></div></div></header><main id="main" data-area="${path.split('/')[1] || 'home'}">${content}</main><footer><div class="wrap footer-grid"><div>${wordmark}<p>Study-abroad guidance<br>Westlands, Nairobi, Kenya</p></div><nav aria-label="Footer navigation"><h2>Explore</h2>${links}</nav><div class="footer-contact"><h2>Contact</h2><a href="tel:+254792131719">Call +254 792 131 719</a><a href="${whatsappUrl}">WhatsApp +254 784 115 454</a><a href="mailto:${email}">${email}</a><a href="/contact/?audience=agency">Agency enquiries</a></div><div><h2>Social</h2><div class="social-row" aria-label="Social channels">${socials}</div></div></div><div class="wrap footer-base"><small>© 2026 Ropex International Ltd. All Rights Reserved.</small><a href="#main">Back to top ↑</a></div></footer></body></html>`
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${searchMetadata(title,path)}<title>${escape(title)} - Ropex International</title><link rel="icon" sizes="96x96" type="image/png" href="/favicon-96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="icon" sizes="any" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/style.css"><script defer src="/site.js"></script></head><body><a class="skip" href="#main">Skip to content</a><header class="top"><div class="wrap header">${wordmark}<button class="menu" aria-expanded="false" aria-controls="navigation">Menu <span aria-hidden="true">☰</span></button><nav id="navigation" aria-label="Main navigation">${links}</nav><div class="header-actions"><a class="button navy" href="${bookingHref}">Free consultation</a><a class="button whatsapp" href="${whatsappUrl}"><img src="/whatsapp.svg" width="18" height="18" alt="">WhatsApp</a></div></div></header><main id="main" data-area="${path.split('/')[1] || 'home'}">${content}</main><footer><div class="wrap footer-grid"><div>${wordmark}<p>Study-abroad guidance<br>Westlands, Nairobi, Kenya</p></div><nav aria-label="Footer navigation"><h2>Explore</h2>${links}</nav><div class="footer-contact"><h2>Contact</h2><a href="tel:+254792131719">Call +254 792 131 719</a><a href="${whatsappUrl}">WhatsApp +254 784 115 454</a><a href="mailto:${email}">${email}</a><a href="/contact/?audience=agency">Agency enquiries</a></div><div><h2>Social</h2><div class="social-row" aria-label="Social channels">${socials}</div></div></div><div class="wrap footer-base"><small>© 2026 Ropex International Ltd. All Rights Reserved.</small><a href="#main">Back to top ↑</a></div></footer></body></html>`
 }
 function page(path,title,body) {
+  indexablePaths.push(path)
   const file = join(output,path,'index.html')
   mkdirSync(dirname(file),{recursive:true})
   writeFileSync(file,layout(title,body,path).replaceAll('—',' - ').replaceAll(' · ',' - '))
@@ -299,3 +340,9 @@ page('/image-credits/','Image credits',`${intro('Sources','Image credits','Campu
     <p>Marks identify institutions in the directory. Their inclusion does not indicate a partnership with, or endorsement of, Ropex.</p>
   </section>`)
 cpSync('public',output,{recursive:true,filter: source=>!source.split('/').includes('reference')})
+
+if (!preview) {
+  const urls = indexablePaths.map(path => `  <url><loc>${escape(siteOrigin + path)}</loc></url>`).join('\n')
+  writeFileSync(join(output,'sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`)
+  writeFileSync(join(output,'robots.txt'),`User-agent: *\nAllow: /\n\nSitemap: ${siteOrigin}/sitemap.xml\n`)
+}

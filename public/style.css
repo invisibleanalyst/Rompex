@@ -456,3 +456,25 @@ html{scroll-padding-top:var(--header-height, 126px)}
 .enquiry-receipt-next{border-top:1px solid #ffffff47;margin-top:1.6rem;padding-top:1.25rem}
 .enquiry-receipt-next h3{font-size:1.25rem;letter-spacing:0}
 .enquiry-receipt-next p{color:#e1e4f0}
+
+.contact-grid{
+  grid-template-areas:"enquiry booking" "enquiry details";
+  grid-template-rows:auto 1fr;
+  row-gap:clamp(1.5rem,3vw,2.8rem);
+  align-items:start;
+}
+.contact-grid .contact-form{grid-area:enquiry}
+.contact-details{grid-area:details}
+.consultation-card{
+  grid-area:booking;
+  background:var(--citron);
+  color:var(--ink);
+  padding:clamp(1.6rem,3.5vw,3.5rem);
+  border-radius:var(--radius,7px);
+  scroll-margin-top:1rem;
+}
+.consultation-card h2{font-size:clamp(2.1rem,4vw,3.65rem);max-width:15ch}
+.consultation-card p{margin:1rem 0 1.4rem;max-width:36ch}
+@media(max-width:700px){
+  .contact-grid{grid-template-areas:"booking" "enquiry" "details";grid-template-columns:1fr;grid-template-rows:auto}
+}

@@ -84,6 +84,7 @@ if (inquiry) {
   const submit = inquiry.querySelector('[type=submit]')
   const directSubmit = inquiry.hasAttribute('data-direct-submit')
   const submissionStatus = document.querySelector('#inquiry-status')
+  const enquiryReceipt = document.querySelector('#enquiry-receipt')
   const progress = document.createElement('p')
   progress.setAttribute('role', 'status')
   const back = document.createElement('button')
@@ -170,7 +171,7 @@ if (inquiry) {
     const subject = audience.value === 'agency' ? 'Agency enquiry' : 'Study-abroad enquiry'
     if (directSubmit) {
       const data = new FormData(inquiry)
-      data.set('_subject', subject)
+      data.set('subject', audience.value === 'agency' ? 'Ropex website enquiry - Agency referral' : 'Ropex website enquiry - Study abroad')
       for (const control of inquiry.elements) control.disabled = true
       submissionStatus.textContent = 'Sending your enquiry…'
       let sent = false
@@ -188,9 +189,11 @@ if (inquiry) {
       if (sent) {
         inquiry.reset()
         inquiry.hidden = true
-        submissionStatus.textContent = 'Your enquiry was sent. Ropex will reply by email.'
-        submissionStatus.tabIndex = -1
-        submissionStatus.focus()
+        submissionStatus.textContent = ''
+        document.querySelector('#form-note').hidden = true
+        inquiry.closest('.contact-form').querySelector('h2').hidden = true
+        enquiryReceipt.hidden = false
+        enquiryReceipt.querySelector('h2').focus()
       } else {
         for (const control of inquiry.elements) control.disabled = false
         syncAudience()

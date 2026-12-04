@@ -448,3 +448,11 @@ html{scroll-padding-top:var(--header-height, 126px)}
 @media(max-width:780px){.reader-nav{top:auto}}
 @media(max-width:600px){.service-manual nav{top:auto}}
 @media(prefers-reduced-motion:reduce){.top{transition:none}.top::after{display:none}}
+
+.contact-form #inquiry-status:empty{margin:0}
+.enquiry-receipt-mark{display:grid;place-items:center;width:3.25rem;height:3.25rem;border-radius:50%;background:var(--citron);color:var(--ink);font-size:1.55rem;font-weight:700;margin-bottom:1.4rem}
+.enquiry-receipt h2{font-size:clamp(2rem,3vw,3rem);max-width:18ch}
+.enquiry-receipt>p{color:#e1e4f0;max-width:37ch}
+.enquiry-receipt-next{border-top:1px solid #ffffff47;margin-top:1.6rem;padding-top:1.25rem}
+.enquiry-receipt-next h3{font-size:1.25rem;letter-spacing:0}
+.enquiry-receipt-next p{color:#e1e4f0}

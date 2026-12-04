@@ -1,5 +1,24 @@
-# Ropex International website
+# Ropex website
 
-The [current website source](https://github.com/invisibleanalyst/Ropex/tree/ropex-atlas-v2) is on the `ropex-atlas-v2` branch.
+Static site generated with Node.js. Run `npm run build` and serve `dist/` from the root of a static host. For local review, use `python3 -m http.server 8000 --directory dist`.
 
-For Cloudflare Pages, choose that production branch, use `npm run build` as the build command, and publish the `dist` directory. The [source README](https://github.com/invisibleanalyst/Ropex/blob/ropex-atlas-v2/README.md) covers local development, content and environment variables.
+## Deployment
+
+For new Cloudflare Pages projects, select `main` as the production branch. Use `npm run build` as the build command and `dist` as the output directory. The normal build includes the same campus photography and university marks as the reference build. Image files are served directly from `public/media`. Photo source links are listed at `/image-credits/`; the full asset manifest is `media.json`. University marks identify institutions and do not imply a partnership.
+
+## Content and contact
+
+Add up to five approved testimonial records to `testimonials` in `content.mjs`, with `quote`, `name`, and optional `context`. The homepage omits the section while the list is empty.
+
+WhatsApp opens a conversation with the messaging number. The calling number uses a telephone link. The inquiry form and consultation currently open email drafts. Live Typeform and Cal.com integrations need the organisation's form and booking URLs.
+
+Configure the optional public URLs as Cloudflare Pages environment variables and redeploy.
+
+| Variable | Purpose |
+| --- | --- |
+| `ROPEX_TYPEFORM_URL` | Hosted inquiry form |
+| `ROPEX_CAL_STUDENT_URL` | Student consultation event |
+| `ROPEX_CAL_AGENCY_URL` | Agency call event |
+| `ROPEX_INSTAGRAM_URL` | Instagram profile |
+| `ROPEX_LINKEDIN_URL` | LinkedIn page |
+| `ROPEX_FACEBOOK_URL` | Facebook page |

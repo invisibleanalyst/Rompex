@@ -8,7 +8,7 @@ const profiles = JSON.parse(readFileSync("profile-notes.json","utf8"))
 const universities = JSON.parse(readFileSync('universities.json', 'utf8'))
 const preview = process.argv.includes('--reference')
 const media = JSON.parse(readFileSync('media.json', 'utf8'))
-const email = 'ropexcolimited@outlook.com'
+const email = 'info@ropex.co.ke'
 function httpsSetting(name) {
   // Accept the former prefix for deployments with existing environment settings.
   const legacyName = name.replace(/^ROPEX_/, 'ROMPEX_')
@@ -20,11 +20,11 @@ function httpsSetting(name) {
   }
   return url.href
 }
-const formspreeUrl = httpsSetting('ROPEX_FORMSPREE_URL')
+const inquiryUrl = httpsSetting('ROPEX_TYPEFORM_URL')
+const formspreeUrl = httpsSetting('ROPEX_FORMSPREE_URL') || (inquiryUrl ? '' : 'https://formspree.io/f/maejwlkl')
 if (formspreeUrl && !/^https:\/\/formspree\.io\/f\/[a-z0-9]+$/i.test(formspreeUrl)) {
   throw new Error('ROPEX_FORMSPREE_URL must be a Formspree form endpoint.')
 }
-const inquiryUrl = httpsSetting('ROPEX_TYPEFORM_URL')
 const consultationUrl = httpsSetting('ROPEX_CAL_STUDENT_URL')
 const agencyUrl = httpsSetting('ROPEX_CAL_AGENCY_URL')
 const nav = [['Services','/services/'],['Destinations','/destinations/'],['Universities','/universities/'],['Fieldnotes','/fieldnotes/'],['About','/about/'],['Contact','/contact/']]

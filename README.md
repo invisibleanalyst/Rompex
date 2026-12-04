@@ -10,7 +10,7 @@ For new Cloudflare Pages projects, select `main` as the production branch. Use `
 
 Add up to five approved testimonial records to `testimonials` in `content.mjs`, with `quote`, `name`, and optional `context`. The homepage omits the section while the list is empty.
 
-WhatsApp opens a conversation with the messaging number. The calling number uses a telephone link. The enquiry form submits directly when a Formspree endpoint is configured. Otherwise it links to the configured Typeform or opens an email draft. Cal.com booking links need the organisation's event URLs.
+WhatsApp opens a conversation with the messaging number. The calling number uses a telephone link. The enquiry form sends to Ropex Enquiries on Formspree. Set the Formspree environment variable to use a different endpoint. A configured Typeform link takes precedence over the default endpoint when no Formspree override is set. Cal.com booking links need the organisation's event URLs.
 
 Configure the optional public URLs as Cloudflare Pages environment variables and redeploy.
 

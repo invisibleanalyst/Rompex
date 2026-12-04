@@ -70,8 +70,8 @@ if (inquiry) {
     organisation.querySelector('input').required = agency
     organisation.querySelector('input').disabled = !agency
     const greeting = agency
-      ? 'Hello Rompex, I represent an education agency and would like to discuss working together.'
-      : 'Hello Rompex, I’d like to discuss my study-abroad options.'
+      ? 'Hello Ropex, I represent an education agency and would like to discuss working together.'
+      : 'Hello Ropex, I’d like to discuss my study-abroad options.'
     for (const link of document.querySelectorAll('a[href^="https://wa.me/"]')) {
       const url = new URL(link.href)
       url.searchParams.set('text', greeting)

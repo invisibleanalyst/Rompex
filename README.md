@@ -1,21 +1,21 @@
-# Rompex website
+# Ropex website
 
 Static site generated with Node.js. Run `npm run build` and serve `dist/` from the root of a static host. For local review, use `python3 -m http.server 8000 --directory dist`.
 
 ## Deployment
 
-Vercel tracks the `rompex-website` branch. Use `npm run build` as the build command and `dist` as the output directory. The normal build includes the same campus photography and university marks as the reference build. Image files are served directly from `public/media`. Photo source links are listed at `/image-credits/`; the full asset manifest is `media.json`. University marks identify institutions and do not imply a partnership.
+This historical version predates the current Cloudflare Pages deployment. Use `npm run build` as the build command and `dist` as the output directory. The normal build includes the same campus photography and university marks as the reference build. Image files are served directly from `public/media`. Photo source links are listed at `/image-credits/`; the full asset manifest is `media.json`. University marks identify institutions and do not imply a partnership.
 
 ## Content and contact
 
 Add up to five approved testimonial records to `testimonials` in `content.mjs`, with `quote`, `name`, and optional `context`. The homepage omits the section while the list is empty.
 
-WhatsApp opens a chooser for the two Rompex numbers. The inquiry form and consultation currently open email drafts. Live Typeform and Cal.com integrations need the organisation's form and booking URLs.
+WhatsApp opens a chooser for the two Ropex numbers. The inquiry form and consultation currently open email drafts. Live Typeform and Cal.com integrations need the organisation's form and booking URLs.
 
 Configure the optional public URLs as Vercel environment variables and redeploy.
 
 | Variable | Purpose |
 | --- | --- |
-| `ROMPEX_TYPEFORM_URL` | Hosted inquiry form |
-| `ROMPEX_CAL_STUDENT_URL` | Student consultation event |
-| `ROMPEX_CAL_AGENCY_URL` | Agency call event |
+| `ROPEX_TYPEFORM_URL` | Hosted inquiry form |
+| `ROPEX_CAL_STUDENT_URL` | Student consultation event |
+| `ROPEX_CAL_AGENCY_URL` | Agency call event |

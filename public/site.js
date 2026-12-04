@@ -82,6 +82,8 @@ if (inquiry) {
   const phone = inquiry.elements.phone
   const questions = [...inquiry.querySelectorAll('label[data-answer]')]
   const submit = inquiry.querySelector('[type=submit]')
+  const directSubmit = inquiry.hasAttribute('data-direct-submit')
+  const submissionStatus = document.querySelector('#inquiry-status')
   const progress = document.createElement('p')
   progress.setAttribute('role', 'status')
   const back = document.createElement('button')
@@ -154,8 +156,9 @@ if (inquiry) {
       advance()
     }
   })
-  inquiry.addEventListener('submit', event => {
+  inquiry.addEventListener('submit', async event => {
     event.preventDefault()
+    if (submit.disabled) return
     if (!next.hidden) return advance()
     const visible = steps()
     const invalid = visible.findIndex(label => !validate(fieldFor(label)))
@@ -164,12 +167,43 @@ if (inquiry) {
       show(true)
       return fieldFor(visible[current]).reportValidity()
     }
+    const subject = audience.value === 'agency' ? 'Agency enquiry' : 'Study-abroad enquiry'
+    if (directSubmit) {
+      const data = new FormData(inquiry)
+      data.set('_subject', subject)
+      for (const control of inquiry.elements) control.disabled = true
+      submissionStatus.textContent = 'Sending your enquiry…'
+      let sent = false
+      try {
+        const response = await fetch(inquiry.action, {
+          method: 'POST',
+          body: data,
+          headers: { Accept: 'application/json' },
+          signal: AbortSignal.timeout(15000)
+        })
+        sent = response.ok && (await response.json()).ok === true
+      } catch {
+        // Keep the visitor’s answers available if the request fails.
+      }
+      if (sent) {
+        inquiry.reset()
+        inquiry.hidden = true
+        submissionStatus.textContent = 'Your enquiry was sent. Ropex will reply by email.'
+        submissionStatus.tabIndex = -1
+        submissionStatus.focus()
+      } else {
+        for (const control of inquiry.elements) control.disabled = false
+        syncAudience()
+        submissionStatus.textContent = 'We couldn’t confirm delivery. Please try again or use the contact details on this page.'
+        submit.focus()
+      }
+      return
+    }
     const answers = visible.map(label => {
       const field = fieldFor(label)
       const answer = field.tagName === 'SELECT' ? field.selectedOptions[0].text : field.value
       return answer ? label.dataset.answer + ': ' + answer : ''
     }).filter(Boolean)
-    const subject = audience.value === 'agency' ? 'Agency enquiry' : 'Study-abroad enquiry'
     location.href = inquiry.action + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(answers.join('\r\n'))
   })
   syncAudience()

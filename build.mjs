@@ -20,6 +20,10 @@ function httpsSetting(name) {
   }
   return url.href
 }
+const formspreeUrl = httpsSetting('ROPEX_FORMSPREE_URL')
+if (formspreeUrl && !/^https:\/\/formspree\.io\/f\/[a-z0-9]+$/i.test(formspreeUrl)) {
+  throw new Error('ROPEX_FORMSPREE_URL must be a Formspree form endpoint.')
+}
 const inquiryUrl = httpsSetting('ROPEX_TYPEFORM_URL')
 const consultationUrl = httpsSetting('ROPEX_CAL_STUDENT_URL')
 const agencyUrl = httpsSetting('ROPEX_CAL_AGENCY_URL')
@@ -253,8 +257,8 @@ page('/about/','About',`<section class="about-cover"><div class="about-copy">${k
 
 const destinationOptions = [...new Set(universities.map(u => country(u.country)))].sort()
 const selectOptions = values => '<option value="">Select an answer</option>' + values.map(value => `<option>${escape(value)}</option>`).join('')
-const enquiryForm = `<p id="form-note">Your answers open in an email draft for you to review and send.</p>
-  <form id="inquiry" aria-describedby="form-note" action="mailto:${email}" method="post" enctype="text/plain">
+const enquiryForm = `<p id="form-note">${formspreeUrl ? 'Send your enquiry to Ropex. We’ll reply to the email address you provide.' : 'Your answers open in an email draft for you to review and send.'}</p>
+  <form id="inquiry" aria-describedby="form-note" action="${escape(formspreeUrl || 'mailto:' + email)}" method="post"${formspreeUrl ? ' data-direct-submit' : ' enctype="text/plain"'}>
     <label data-answer="Enquiring as">I am a<select name="audience" id="audience"><option value="student">Student</option><option value="parent">Parent or guardian</option><option value="agency">Agency representative</option></select></label>
     <label data-answer="Full name">What’s your full name?<input name="name" autocomplete="name" maxlength="120" required></label>
     <label data-answer="Organisation" id="organisation" hidden>Which organisation do you represent?<input name="organisation" autocomplete="organization" maxlength="160" disabled></label>
@@ -267,9 +271,9 @@ const enquiryForm = `<p id="form-note">Your answers open in an email draft for y
     <label data-answer="Scholarship interest">Are you looking for a scholarship?<select name="scholarship" required>${selectOptions(['Yes','No','I’d like to explore this'])}</select></label>
     <label data-answer="Latest grades">What are your latest grades? (optional)<input name="grades" maxlength="160" placeholder="e.g. KCSE B+, Second Class Upper or results pending"></label>
     <label data-answer="Question">What would you like to ask us? (optional)<textarea name="question" rows="4" maxlength="1200"></textarea></label>
-    <button class="button navy" type="submit">Review email draft ↗</button>
-  </form>`
-page('/contact/','Contact',`${intro('Contact Ropex International','What’s on your shortlist?','Tell us where you are in the process. A representative in Westlands can help you work through the next decision.')}<div class="wrap contact-grid section"><section class="contact-form"><h2>Your enquiry</h2>${inquiryUrl ? `<p>Tell us what you’d like to discuss.</p>${link('Open inquiry form',escape(inquiryUrl),'button navy')}` : enquiryForm}</section><aside><section id="consultation"><h2>Free consultation</h2><p>Request a time to speak to a Ropex representative.</p>${link(consultationUrl ? 'Book a time' : 'Request a time',consultationUrl ? escape(consultationUrl) : `mailto:${email}?subject=Free%20consultation`)}</section><section><h2>Call Westlands</h2><a href="tel:+254792131719">+254 792 131 719</a></section><section id="whatsapp"><h2>Message on WhatsApp</h2><a href="${whatsappUrl}">+254 784 115 454</a></section>${agencyUrl ? `<section><h2>Agency call</h2>${link('Book a call',escape(agencyUrl))}</section>` : ''}<section><h2>Email</h2><a href="mailto:${email}">${email}</a></section></aside></div>`)
+    <button class="button navy" type="submit">${formspreeUrl ? 'Send enquiry' : 'Review email draft ↗'}</button>
+  </form>${formspreeUrl ? '<p id="inquiry-status" role="status"></p>' : ''}`
+page('/contact/','Contact',`${intro('Contact Ropex International','What’s on your shortlist?','Tell us where you are in the process. A representative in Westlands can help you work through the next decision.')}<div class="wrap contact-grid section"><section class="contact-form"><h2>Your enquiry</h2>${inquiryUrl && !formspreeUrl ? `<p>Tell us what you’d like to discuss.</p>${link('Open inquiry form',escape(inquiryUrl),'button navy')}` : enquiryForm}</section><aside><section id="consultation"><h2>Free consultation</h2><p>Request a time to speak to a Ropex representative.</p>${link(consultationUrl ? 'Book a time' : 'Request a time',consultationUrl ? escape(consultationUrl) : `mailto:${email}?subject=Free%20consultation`)}</section><section><h2>Call Westlands</h2><a href="tel:+254792131719">+254 792 131 719</a></section><section id="whatsapp"><h2>Message on WhatsApp</h2><a href="${whatsappUrl}">+254 784 115 454</a></section>${agencyUrl ? `<section><h2>Agency call</h2>${link('Book a call',escape(agencyUrl))}</section>` : ''}<section><h2>Email</h2><a href="mailto:${email}">${email}</a></section></aside></div>`)
 page('/image-credits/','Image credits',`${intro('Sources','Image credits','Campus photographs and university marks identify the institutions shown.') }
   <section class="wrap reading section">
     <h2>Campus photography</h2>

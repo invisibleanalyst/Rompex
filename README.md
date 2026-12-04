@@ -4,7 +4,7 @@ Static site generated with Node.js. Run `npm run build` and serve `dist/` from t
 
 ## Deployment
 
-The V2 Vercel project tracks the `rompex-atlas-v2` branch. Use `npm run build` as the build command and `dist` as the output directory. The normal build includes the same campus photography and university marks as the reference build. Image files are served directly from `public/media`. Photo source links are listed at `/image-credits/`; the full asset manifest is `media.json`. University marks identify institutions and do not imply a partnership.
+For new Cloudflare Pages projects, select `ropex-atlas-v2` as the production branch. Use `npm run build` as the build command and `dist` as the output directory. The normal build includes the same campus photography and university marks as the reference build. Image files are served directly from `public/media`. Photo source links are listed at `/image-credits/`; the full asset manifest is `media.json`. University marks identify institutions and do not imply a partnership.
 
 ## Content and contact
 
@@ -12,10 +12,13 @@ Add up to five approved testimonial records to `testimonials` in `content.mjs`, 
 
 WhatsApp opens a conversation with the messaging number. The calling number uses a telephone link. The inquiry form and consultation currently open email drafts. Live Typeform and Cal.com integrations need the organisation's form and booking URLs.
 
-Configure the optional public URLs as Vercel environment variables and redeploy.
+Configure the optional public URLs as Cloudflare Pages environment variables and redeploy.
 
 | Variable | Purpose |
 | --- | --- |
-| `ROMPEX_TYPEFORM_URL` | Hosted inquiry form |
-| `ROMPEX_CAL_STUDENT_URL` | Student consultation event |
-| `ROMPEX_CAL_AGENCY_URL` | Agency call event |
+| `ROPEX_TYPEFORM_URL` | Hosted inquiry form |
+| `ROPEX_CAL_STUDENT_URL` | Student consultation event |
+| `ROPEX_CAL_AGENCY_URL` | Agency call event |
+| `ROPEX_INSTAGRAM_URL` | Instagram profile |
+| `ROPEX_LINKEDIN_URL` | LinkedIn page |
+| `ROPEX_FACEBOOK_URL` | Facebook page |

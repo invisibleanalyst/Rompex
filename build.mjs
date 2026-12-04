@@ -10,7 +10,9 @@ const preview = process.argv.includes('--reference')
 const media = JSON.parse(readFileSync('media.json', 'utf8'))
 const email = 'ropexcolimited@outlook.com'
 function httpsSetting(name) {
-  const value = process.env[name]?.trim()
+  // Accept the former prefix for deployments with existing environment settings.
+  const legacyName = name.replace(/^ROPEX_/, 'ROMPEX_')
+  const value = process.env[name]?.trim() || process.env[legacyName]?.trim()
   if (!value) return ''
   const url = new URL(value)
   if (url.protocol !== 'https:' || url.username || url.password) {
@@ -18,9 +20,9 @@ function httpsSetting(name) {
   }
   return url.href
 }
-const inquiryUrl = httpsSetting('ROMPEX_TYPEFORM_URL')
-const consultationUrl = httpsSetting('ROMPEX_CAL_STUDENT_URL')
-const agencyUrl = httpsSetting('ROMPEX_CAL_AGENCY_URL')
+const inquiryUrl = httpsSetting('ROPEX_TYPEFORM_URL')
+const consultationUrl = httpsSetting('ROPEX_CAL_STUDENT_URL')
+const agencyUrl = httpsSetting('ROPEX_CAL_AGENCY_URL')
 const nav = [['Services','/services/'],['Destinations','/destinations/'],['Universities','/universities/'],['Fieldnotes','/fieldnotes/'],['About','/about/'],['Contact','/contact/']]
 const output = preview ? 'dist-reference' : 'dist'
 const escape = value => String(value).replace(/[&<>"']/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]))
@@ -40,7 +42,7 @@ const socialGlyphs = {
   Facebook:'<path d="M14.5 22v-9h3l.5-3.5h-3.5V7.3c0-1 .3-1.8 1.8-1.8H18V2.3a23 23 0 0 0-2.7-.2c-2.8 0-4.6 1.7-4.6 4.8v2.6H8v3.5h2.7v9z"/>'
 }
 const socials = ['Instagram','LinkedIn','Facebook'].map(name=>{
-  const url = httpsSetting('ROMPEX_'+name.toUpperCase()+'_URL')
+  const url = httpsSetting('ROPEX_'+name.toUpperCase()+'_URL')
   const icon = `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${socialGlyphs[name]}</svg>`
   return url ? `<a href="${escape(url)}" aria-label="${name}">${icon}</a>` : `<span role="img" aria-label="${name}" title="${name}">${icon}</span>`
 }).join('')

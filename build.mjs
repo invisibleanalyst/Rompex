@@ -149,18 +149,13 @@ const visitVisaSupport = [
 ]
 const totalSupported = breakdown => breakdown.reduce((total, [, count]) => total + count, 0)
 const metrics = [
-  [totalSupported(studentSupport), 'Students supported', '#client-experience'],
-  [studentSupport.length, 'Study destinations', '#client-experience'],
-  [totalSupported(visitVisaSupport), 'Visit visa cases supported', '#client-experience'],
+  [totalSupported(studentSupport), 'Students supported'],
+  [studentSupport.length, 'Study destinations'],
+  [totalSupported(visitVisaSupport), 'Visit visa cases supported'],
 ]
-const metricsSection = `<section class="numbers" aria-label="Ropex client experience">
-  <div class="wrap numbers-grid">${metrics.map(([count,label,href])=>`
-    <a href="${href}"><strong>${count}</strong><span>${label}</span></a>`).join('')}</div>
-</section>
-<section class="wrap section" id="client-experience">
-  <div class="section-top"><h2>Where we’ve helped clients.</h2></div>
-  <details class="reader-work"><summary>Study-abroad support by destination</summary><ul>${studentSupport.map(([name,count])=>`<li>${name} · ${count}</li>`).join('')}</ul></details>
-  <details class="reader-work"><summary>Visit visa support by destination</summary><ul>${visitVisaSupport.map(([name,count])=>`<li>${name} · ${count}</li>`).join('')}</ul></details>
+const metricsSection = `<section class="numbers" id="client-experience" aria-label="Ropex client experience">
+  <dl class="wrap client-stats">${metrics.map(([count,label])=>`
+    <div class="client-stat"><dt>${label}</dt><dd>${count}</dd></div>`).join('')}</dl>
 </section>`
 function carouselControls(label) {
   return `<div class="quote-controls" hidden>

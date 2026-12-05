@@ -48,7 +48,11 @@ const pad = value => String(value).padStart(2, '0')
 const globe = '<svg class="globe" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true"><circle cx="12" cy="12" r="9.4"/><ellipse cx="12" cy="12" rx="4.3" ry="9.4"/><path d="M3 9h18M3 15h18"/></svg>'
 const kicker = label => `<p class="kicker">${label}</p>`
 
-const whatsappUrl = 'https://wa.me/254784115454?text='+encodeURIComponent('Hello Ropex International, I’m putting together my university shortlist. Could I speak with a representative about courses, costs and the next intake?')
+const whatsappDraft = message => 'https://wa.me/254784115454?text=' + encodeURIComponent(message)
+const whatsappUrl = whatsappDraft('Hello Ropex International, I’d like help with studying abroad.\nCountry or course I’m considering: \nWhen I’d like to start: ')
+const visaWhatsApp = whatsappDraft('Hello Ropex International, I’d like help with a visit visa.\nCountry I plan to visit: \nTravel dates: \nPurpose of visit: ')
+const whatsappLink = (label, url, service, style = 'text-link') =>
+  `<a class="${style}" href="${escape(url)}" data-whatsapp-service="${service}">${label}</a>`
 const socialGlyphs = {
   Instagram:'<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.7" r="1.2"/>',
   LinkedIn:'<circle cx="4.5" cy="5" r="2"/><path d="M3 9h3v12H3zm6 0h3v1.6c1-1.5 2.4-2 4-2 3.5 0 5 2.1 5 5.6V21h-3.5v-6.4c0-2-.6-3-2.1-3-1.7 0-2.9 1.1-2.9 3.4v6H9z"/>',
@@ -117,7 +121,7 @@ function searchMetadata(title, path) {
 
 function layout(title, content, path) {
   const links = nav.map(([label,href]) => `<a href="${href}" ${path.startsWith(href) ? 'aria-current="true"' : ''}>${label}</a>`).join('')
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${searchMetadata(title,path)}<title>${escape(title)} - Ropex International</title><link rel="icon" sizes="96x96" type="image/png" href="/favicon-96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="icon" sizes="any" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/${siteStylesName}"><script defer src="/${siteScriptName}"></script></head><body><a class="skip" href="#main">Skip to content</a><header class="top"><div class="wrap header">${wordmark}<button class="menu" aria-expanded="false" aria-controls="navigation">Menu <span aria-hidden="true">☰</span></button><nav id="navigation" aria-label="Main navigation">${links}</nav><div class="header-actions"><a class="button navy" href="${bookingHref}">Free online consultation</a><a class="button whatsapp" href="${whatsappUrl}"><img src="/whatsapp.svg" width="18" height="18" alt="">WhatsApp</a></div></div></header><main id="main" data-area="${path.split('/')[1] || 'home'}">${content}</main><footer><div class="wrap footer-grid"><div>${wordmark}<p>Study-abroad guidance<br>Westlands, Nairobi, Kenya</p></div><nav aria-label="Footer navigation"><h2>Explore</h2>${links}</nav><div class="footer-contact"><h2>Contact</h2><a href="tel:+254792131719">Call +254 792 131 719</a><a href="${whatsappUrl}">WhatsApp +254 784 115 454</a><a href="mailto:${email}">${email}</a><a href="/contact/?audience=agency">Agency enquiries</a></div><div><h2>Social</h2><div class="social-row" aria-label="Social channels">${socials}</div></div></div><div class="wrap footer-base"><small>© 2026 Ropex International Ltd. All Rights Reserved.</small><span><a href="/privacy/">Privacy and cookies</a><a href="#main">Back to top ↑</a></span></div></footer></body></html>`
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${searchMetadata(title,path)}<title>${escape(title)} - Ropex International</title><link rel="icon" sizes="96x96" type="image/png" href="/favicon-96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="icon" sizes="any" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/${siteStylesName}"><script defer src="/${siteScriptName}"></script></head><body><a class="skip" href="#main">Skip to content</a><header class="top"><div class="wrap header">${wordmark}<button class="menu" aria-expanded="false" aria-controls="navigation">Menu <span aria-hidden="true">☰</span></button><nav id="navigation" aria-label="Main navigation">${links}</nav><div class="header-actions"><a class="button navy" href="${bookingHref}">Free online consultation</a><a class="button whatsapp" href="${whatsappUrl}" data-whatsapp-audience data-whatsapp-service="study_abroad"><img src="/whatsapp.svg" width="18" height="18" alt="">WhatsApp</a></div></div></header><main id="main" data-area="${path.split('/')[1] || 'home'}">${content}</main><footer><div class="wrap footer-grid"><div>${wordmark}<p>Study-abroad guidance<br>Westlands, Nairobi, Kenya</p></div><nav aria-label="Footer navigation"><h2>Explore</h2>${links}</nav><div class="footer-contact"><h2>Contact</h2><a href="tel:+254792131719">Call +254 792 131 719</a><a href="${whatsappUrl}" data-whatsapp-audience data-whatsapp-service="study_abroad">WhatsApp +254 784 115 454</a><a href="mailto:${email}">${email}</a><a href="/contact/?audience=agency">Agency enquiries</a></div><div><h2>Social</h2><div class="social-row" aria-label="Social channels">${socials}</div></div></div><div class="wrap footer-base"><small>© 2026 Ropex International Ltd. All Rights Reserved.</small><span><a href="/privacy/">Privacy and cookies</a><a href="#main">Back to top ↑</a></span></div></footer></body></html>`
 }
 function page(path,title,body) {
   indexablePaths.push(path)
@@ -224,7 +228,7 @@ function destinationCards() {
     return `<article><a href="/destinations/${c.slug}/">${photo(c.image,c.campus)}<div class="destination-label"><h3>${c.name}</h3><small>${count} ${count===1?'university':'universities'}</small></div></a></article>`
   }).join('')}</div>`
 }
-const accommodationWhatsApp = whatsappUrl.split('?')[0] + '?text=' + encodeURIComponent('Hello Ropex International, I’d like help booking accommodation in Europe. My destination city, dates and budget are: ')
+const accommodationWhatsApp = whatsappDraft('Hello Ropex International, I’d like help booking accommodation in Europe. My destination city, dates and budget are: ')
 const accommodationPreview = `<section class="accommodation-feature" aria-labelledby="accommodation-preview-title">
   <div class="wrap accommodation-layout">
     <div class="accommodation-copy">
@@ -242,7 +246,7 @@ const accommodationPreview = `<section class="accommodation-feature" aria-labell
         <div><dt>Travel dates</dt><dd>Arrival and departure</dd></div>
         <div><dt>Budget</dt><dd>Price range and currency</dd></div>
       </dl>
-      ${link('Ask on WhatsApp',escape(accommodationWhatsApp))}
+      ${whatsappLink('Ask on WhatsApp', accommodationWhatsApp, 'accommodation')}
       </aside>
     </div>
   </div>
@@ -254,8 +258,13 @@ const accommodationService = `<section id="accommodation-booking" class="service
   <details class="reader-work" open><summary>What to send us</summary><p>Share your destination city, arrival and departure dates, how many people need accommodation and your budget. Tell us if you need a private room, a short commute or any accessibility features.</p></details>
   <details class="reader-work"><summary>What to compare before booking</summary><p>Check the total cost, including deposits, utilities or local charges where applicable. Compare the journey to your campus or destination and confirm payment, cancellation and check-in terms before you pay.</p></details>
   <details class="reader-work"><summary>What happens after you enquire?</summary><p>Once we have your dates and budget, we can help you compare available places. When you choose one, we’ll help you check the payment terms and booking confirmation.</p></details>
-  <p>${link('Ask about accommodation on WhatsApp',escape(accommodationWhatsApp),'button whatsapp')}</p>
+  <p>${whatsappLink('Ask about accommodation on WhatsApp', accommodationWhatsApp, 'accommodation', 'button whatsapp')}</p>
   ${link('Send an accommodation enquiry','/contact/')}
+</section>`
+const visitVisaService = `<section id="visit-visa" class="service-entry">
+  <h2>Visit visa support</h2>
+  <p>Tell us where you plan to travel, when you expect to go and why you’re visiting. We’ll help you work out what you need to check for that trip.</p>
+  ${whatsappLink('Ask about a visit visa on WhatsApp', visaWhatsApp, 'visit_visa', 'button whatsapp')}
 </section>`
 const services = [
   ['course-selection','Course selection','Which course fits the work you want to do?','Bring two subjects you enjoy and an example of work you would like to do after graduation. Compare the modules, assessments and practical work in each degree.','A shortlist with the modules and entry requirements for each course.'],
@@ -280,9 +289,9 @@ const servicePreview = `<section class="wrap section service-shelf" id="services
   </div></section>`
 page('/services/','Study Abroad Services in Westlands, Nairobi',`<header class="service-cover"><div class="wrap"><div>${kicker('Ropex International · Westlands, Nairobi')}<h1>Study abroad<br>guidance.</h1><p>Our team in Westlands helps students and families compare courses, plan study costs, prepare applications and review university offers. We also help book accommodation across Europe.</p>${link('Explore the free online consultation','/contact/#consultation','button citron')}</div>
   ${photo('lethbridge-campus.jpg','University of Lethbridge, Canada',true)}</div></header>
-  <div class="wrap section service-manual"><nav aria-label="On this page">${kicker('On this page')}<a href="#accommodation-booking">Accommodation booking</a>${services.map(([id,name],i)=>`<a href="#${id}">${serviceIcon(i)}${name}</a>`).join('')}</nav>
-  <div>${accommodationService}${services.map(([id,name,question,copy,outcome],i)=>`<section id="${id}" class="service-entry">${kicker(serviceIcon(i)+name)}<h2>${question}</h2><p>${copy}</p>
-  <aside><strong>What you’ll leave with</strong><p>${outcome}</p></aside>${link('Discuss '+name.toLowerCase(),id==='agency-referrals'?'/contact/?audience=agency':'/contact/')}</section>`).join('')}</div></div>`)
+  <div class="wrap section service-manual"><nav aria-label="On this page">${kicker('On this page')}<a href="#accommodation-booking">Accommodation booking</a><a href="#visit-visa">Visit visa support</a>${services.map(([id,name],i)=>`<a href="#${id}">${serviceIcon(i)}${name}</a>`).join('')}</nav>
+  <div>${accommodationService}${visitVisaService}${services.map(([id,name,question,copy,outcome],i)=>`<section id="${id}" class="service-entry">${kicker(serviceIcon(i)+name)}<h2>${question}</h2><p>${copy}</p>
+  <aside><strong>What you’ll leave with</strong><p>${outcome}</p></aside>${link('Discuss '+name.toLowerCase(),id==='agency-referrals'?'/contact/?audience=agency':'/contact/')}${id==='course-selection' ? `<p>${whatsappLink('Ask about studying abroad on WhatsApp', whatsappUrl, 'study_abroad')}</p>` : ''}</section>`).join('')}</div></div>`)
 const steps = `<section id="application-route" class="section wrap route" aria-labelledby="route-title">
   <header><h2 id="route-title">From first call<br>to application.</h2>${link('Book a free online consultation',bookingHref,'button navy')}</header>
   <ol role="list">
@@ -326,7 +335,7 @@ function referenceList(sources) {
 }
 function askRopex(title, detail, prompt) {
   const chat = 'https://wa.me/254784115454?text='+encodeURIComponent('Hello Ropex International, '+prompt)
-  return `<section class="reader-help"><div class="wrap"><div><h2>${escape(title)}</h2><p>${escape(detail)}</p></div><div class="actions"><a class="button whatsapp" href="${escape(chat)}"><img src="/whatsapp.svg" width="18" height="18" alt="">Ask on WhatsApp</a>${link('Book a free online consultation',bookingHref,'button navy reader-book')}</div></div></section>`
+  return `<section class="reader-help"><div class="wrap"><div><h2>${escape(title)}</h2><p>${escape(detail)}</p></div><div class="actions"><a class="button whatsapp" href="${escape(chat)}" data-whatsapp-service="study_abroad"><img src="/whatsapp.svg" width="18" height="18" alt="">Ask on WhatsApp</a>${link('Book a free online consultation',bookingHref,'button navy reader-book')}</div></div></section>`
 }
 const campusImages = {'University of Galway':'galway-hardiman.jpg','University of British Columbia':'ubc-vancouver.jpg','University of Manitoba':'manitoba-fort-garry.jpg','Rowan University':'rowan-autumn.jpg','University of Lethbridge':'lethbridge-campus.jpg','Abu Dhabi University':'abu-dhabi-campus.jpg'}
 for (const u of universities) {
@@ -392,7 +401,11 @@ const consultationCard = `<section id="consultation" class="consultation-card" a
   <p>Bring a course link, your latest grades or a rough budget. In the 15-minute call we can help you check an entry requirement, compare courses or work out when you need to apply.</p>
   ${link(consultationUrl ? 'Choose a time <span aria-hidden="true">↗</span>' : 'Request a time by email',consultationUrl ? bookingHref : `mailto:${email}?subject=Free%20consultation`,'button navy')}
 </section>`
-page('/contact/','Free Study Abroad Consultation in Nairobi',`${intro('Ropex International · Westlands, Nairobi','Free online study abroad consultation.','Speak with a Ropex adviser about studying abroad. Choose a time for a 15-minute video call below or send an enquiry if you’d prefer a reply by email.')}<div class="wrap contact-grid section">${consultationCard}<section class="contact-form"><h2>Your enquiry</h2>${inquiryUrl && !formspreeUrl ? `<p>Tell us what you’d like to discuss.</p>${link('Open inquiry form',escape(inquiryUrl),'button navy')}` : enquiryForm}</section><aside class="contact-details"><section><h2>Call Westlands</h2><a href="tel:+254792131719">+254 792 131 719</a></section><section id="whatsapp"><h2>Message on WhatsApp</h2><a href="${whatsappUrl}">+254 784 115 454</a></section>${agencyUrl ? `<section><h2>Agency call</h2>${link('Book a call',escape(agencyUrl))}</section>` : ''}<section><h2>Email</h2><a href="mailto:${email}">${email}</a></section></aside></div>`)
+page('/contact/','Free Study Abroad Consultation in Nairobi',`${intro('Ropex International · Westlands, Nairobi','Free online study abroad consultation.','Speak with a Ropex adviser about studying abroad. Choose a time for a 15-minute video call below or send an enquiry if you’d prefer a reply by email.')}<div class="wrap contact-grid section">${consultationCard}<section class="contact-form"><h2>Your enquiry</h2>${inquiryUrl && !formspreeUrl ? `<p>Tell us what you’d like to discuss.</p>${link('Open inquiry form',escape(inquiryUrl),'button navy')}` : enquiryForm}</section><aside class="contact-details"><section><h2>Call Westlands</h2><a href="tel:+254792131719">+254 792 131 719</a></section><section id="whatsapp"><h2>Message on WhatsApp</h2><ul>
+    <li>${whatsappLink('Study abroad', whatsappUrl, 'study_abroad')}</li>
+    <li>${whatsappLink('Accommodation in Europe', accommodationWhatsApp, 'accommodation')}</li>
+    <li>${whatsappLink('Visit visa support', visaWhatsApp, 'visit_visa')}</li>
+  </ul></section>${agencyUrl ? `<section><h2>Agency call</h2>${link('Book a call',escape(agencyUrl))}</section>` : ''}<section><h2>Email</h2><a href="mailto:${email}">${email}</a></section></aside></div>`)
 page('/image-credits/','Image credits',`${intro('Sources','Image credits','Campus photographs and university marks identify the institutions shown.') }
   <section class="wrap reading section">
     <h2>Campus photography</h2>

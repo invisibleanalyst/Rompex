@@ -148,17 +148,18 @@ if (inquiry) {
     show(true)
   }
 
+  const audienceLinks = [...document.querySelectorAll('[data-whatsapp-audience]')]
+    .map(link => ({link, studyHref:link.href}))
+
   function syncAudience() {
     const agency = audience.value === 'agency'
     organisation.disabled = !agency
     organisation.required = agency
-    const greeting = agency
-      ? 'Hello Ropex International, I have a student referral. Could we discuss their shortlist and how we would coordinate the application?'
-      : 'Hello Ropex International, I’m putting together my university shortlist. Could we discuss courses, costs and the next intake?'
-    for (const link of document.querySelectorAll('a[href^="https://wa.me/"]')) {
-      const url = new URL(link.href)
-      url.searchParams.set('text', greeting)
-      link.href = url
+    for (const {link, studyHref} of audienceLinks) {
+      const url = new URL(studyHref)
+      if (agency) url.searchParams.set('text', 'Hello Ropex International, I have a student referral. Could we discuss their shortlist and how we would coordinate the application?')
+      link.href = url.href
+      link.dataset.whatsappService = agency ? 'agency_referral' : 'study_abroad'
     }
     show(false)
   }
@@ -490,7 +491,9 @@ if (['ropex.co.ke', 'www.ropex.co.ke'].includes(location.hostname)) {
 
   document.addEventListener('click', event => {
     const link = event.target.closest?.('a[href]')
-    if (link?.hostname === 'wa.me') captureRopexEvent('whatsapp_clicked')
+    if (link?.hostname === 'wa.me') {
+      captureRopexEvent('whatsapp_clicked', {service:link.dataset.whatsappService || 'general'})
+    }
     if (link?.hostname === 'cal.com' && link.pathname.replace(/\/$/, '') === '/ropex-international/free-consultation') {
       captureRopexEvent('consultation_booking_clicked')
     }
@@ -498,5 +501,8 @@ if (['ropex.co.ke', 'www.ropex.co.ke'].includes(location.hostname)) {
 }
 
 function captureRopexEvent(name, properties) {
-  window.posthog?.capture(name, properties)
+  const params = new URLSearchParams(location.search)
+  const referral = params.get('utm_source') === 'client_referral' &&
+    params.get('utm_campaign') === 'client_referrals'
+  window.posthog?.capture(name, referral ? {...properties, lead_source:'client_referral'} : properties)
 }

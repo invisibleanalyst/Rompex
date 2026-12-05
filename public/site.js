@@ -367,37 +367,126 @@ enableScrollReveals()
 
 // PostHog is enabled only on the public Ropex website.
 if (['ropex.co.ke', 'www.ropex.co.ke'].includes(location.hostname)) {
-  // Official PostHog JavaScript loader.
-  !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],Object.defineProperty(u,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e}}),Object.defineProperty(u.people,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(){return u.toString(1)+".people (stub)"}}),o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagResult isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey getNextSurveyStep identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty createPersonProfile opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
-  window.posthog.init('phc_DjkTwGm9NcNtvU39jXvPWTNNKbtZVgad5wNjrqXBEM23', {
-    api_host: 'https://us.i.posthog.com',
-    defaults: '2026-08-30',
-    autocapture: false,
-    capture_pageview: true,
-    capture_pageleave: true,
-    disable_session_recording: true,
-    person_profiles: 'never',
-    cookieless_mode: 'always',
-    disable_surveys: true
-  })
+  const consentKey = 'ropex-optional-cookies-v1'
+  let consent
+  try { consent = localStorage.getItem(consentKey) } catch {}
+  let analyticsLoaded = false
+  let trackingActive = false
+  let sectionObserver
 
-  if ('IntersectionObserver' in window) {
-    const sections = document.querySelectorAll('main > section')
-    const positions = new Map([...sections].map((section, index) => [section, index + 1]))
-    const sectionObserver = new IntersectionObserver(entries => {
-      for (const {target, isIntersecting} of entries) {
-        if (!isIntersecting) continue
-        sectionObserver.unobserve(target)
-        const heading = target.querySelector('h1, h2')
-        captureRopexEvent('site_section_viewed', {
-          page:location.pathname,
-          section:target.id || heading?.textContent.trim() || 'Untitled section',
-          position:positions.get(target)
-        })
-      }
-    }, {rootMargin:'-25% 0px -25% 0px'})
-    for (const section of sections) sectionObserver.observe(section)
+  function startAnalytics() {
+    if (trackingActive) return
+    trackingActive = true
+    if (analyticsLoaded) {
+      window.posthog.set_config({disable_persistence:false, disable_session_recording:false})
+      window.posthog.opt_in_capturing()
+      window.posthog.startSessionRecording()
+      captureRopexEvent('$pageview')
+    } else {
+      analyticsLoaded = true
+      // Official PostHog JavaScript loader.
+      !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],Object.defineProperty(u,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e}}),Object.defineProperty(u.people,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(){return u.toString(1)+".people (stub)"}}),o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagResult isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey getNextSurveyStep identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty createPersonProfile opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+      window.posthog.init('phc_DjkTwGm9NcNtvU39jXvPWTNNKbtZVgad5wNjrqXBEM23', {
+        api_host: 'https://us.i.posthog.com',
+        defaults: '2026-08-30',
+        autocapture: false,
+        capture_pageview: true,
+        capture_pageleave: true,
+        disable_session_recording: false,
+        persistence: 'cookie',
+        session_recording: {
+          maskAllInputs: true,
+          blockSelector: '.contact-form, #inquiry, #ropex-cookie-panel',
+          recordCrossOriginIframes: false,
+          recordBody: false,
+          recordHeaders: false
+        },
+        enable_recording_console_log: false,
+        person_profiles: 'never',
+        disable_surveys: true
+      })
+      window.posthog.opt_in_capturing()
+    }
+
+    if ('IntersectionObserver' in window) {
+      const sections = document.querySelectorAll('main > section')
+      const positions = new Map([...sections].map((section, index) => [section, index + 1]))
+      sectionObserver = new IntersectionObserver(entries => {
+        for (const {target, isIntersecting} of entries) {
+          if (!isIntersecting) continue
+          sectionObserver.unobserve(target)
+          const heading = target.querySelector('h1, h2')
+          captureRopexEvent('site_section_viewed', {
+            page:location.pathname,
+            section:target.id || heading?.textContent.trim() || 'Untitled section',
+            position:positions.get(target)
+          })
+        }
+      }, {rootMargin:'-25% 0px -25% 0px'})
+      for (const section of sections) sectionObserver.observe(section)
+    }
   }
+
+  function stopAnalytics() {
+    if (!trackingActive) return
+    trackingActive = false
+    sectionObserver?.disconnect()
+    window.posthog.stopSessionRecording()
+    window.posthog.opt_out_capturing({clear_persistence:true})
+    window.posthog.set_config({disable_persistence:true, disable_session_recording:true})
+  }
+
+  const footer = document.querySelector('.footer-base')
+  const settings = document.createElement('button')
+  settings.type = 'button'
+  settings.textContent = 'Cookie settings'
+  settings.setAttribute('aria-controls', 'ropex-cookie-panel')
+  settings.style.cssText = 'background:none;border:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer;padding:.25rem'
+
+  const panel = document.createElement('aside')
+  panel.id = 'ropex-cookie-panel'
+  panel.setAttribute('aria-labelledby', 'ropex-cookie-title')
+  panel.style.cssText = 'position:fixed;inset:auto max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) auto;width:min(450px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;z-index:1000;background:#fff;color:#171e30;border:1px solid #d9dbe5;border-radius:12px;box-shadow:0 10px 36px #171e3033;padding:20px;box-sizing:border-box'
+  panel.innerHTML = '<h2 id="ropex-cookie-title" tabindex="-1" style="font-size:1.25rem;line-height:1.2;margin:0 0 8px">Cookie choices</h2><p style="font-size:.9rem;line-height:1.5;margin:0 0 14px">We use optional cookies and PostHog session recordings to understand how visitors use Ropex. Recordings exclude the enquiry form. You can change your choice anytime in Cookie settings.</p><div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="button navy">Accept optional cookies</button><button type="button" class="button navy">Reject optional cookies</button></div>'
+  const [accept, reject] = panel.querySelectorAll('button')
+
+  function showChoices(open) {
+    panel.hidden = !open
+    settings.setAttribute('aria-expanded', String(open))
+  }
+
+  function applyConsent(value) {
+    consent = value
+    showChoices(consent !== 'accepted' && consent !== 'rejected')
+    if (consent === 'accepted') startAnalytics()
+    else stopAnalytics()
+  }
+
+  function saveConsent(value) {
+    try { localStorage.setItem(consentKey, value) } catch {}
+    const returnFocus = panel.contains(document.activeElement)
+    applyConsent(value)
+    if (returnFocus && settings.isConnected) settings.focus({preventScroll:true})
+  }
+
+  accept.addEventListener('click', () => saveConsent('accepted'))
+  reject.addEventListener('click', () => saveConsent('rejected'))
+  settings.addEventListener('click', () => {
+    showChoices(panel.hidden)
+    if (!panel.hidden) panel.querySelector('h2').focus()
+  })
+  panel.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && ['accepted', 'rejected'].includes(consent)) {
+      showChoices(false)
+      settings.focus({preventScroll:true})
+    }
+  })
+  window.addEventListener('storage', event => {
+    if (event.key === consentKey && event.newValue !== consent) applyConsent(event.newValue)
+  })
+  footer?.append(settings)
+  document.body.append(panel)
+  applyConsent(consent)
 
   document.addEventListener('click', event => {
     const link = event.target.closest?.('a[href]')

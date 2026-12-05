@@ -267,33 +267,70 @@ for (const panel of processPanels) {
 }
 
 function enableScrollReveals() {
-  const preference = matchMedia('(prefers-reduced-motion: reduce)')
   if (!('IntersectionObserver' in window) || !Element.prototype.animate) return
-  const targets = document.querySelectorAll('main :is(h1,h2,h3,p,figure,li,details,article,.button,.filters,.contact-form,.institution-mark,[data-university],.numbers-grid>a), footer .footer-grid>*, footer .social-row, footer .footer-base, footer .copyright')
-  const offsets = [[-22,0,-0.7],[0,20,0.5],[22,0,0.7],[0,-15,-0.4]]
-  const order = new Map()
-  const running = new Set()
+
+  const preference = matchMedia('(prefers-reduced-motion: reduce)')
+  const compact = matchMedia('(max-width: 640px)')
+  const cards = '.client-stat, .service-tile, .quotes > .story, .destination-grid > article, .journal-card, [data-university]'
+  const photos = '.accommodation-photo, .destination-grid img, .destination-feature img'
+  const groups = [
+    '.section-top', '.accommodation-copy', '.band-inner', '.reader-chapter',
+    '.service-entry', '.contact-form', '.contact-details', '.consultation-card',
+    '.journey > :is(div, ol, ul)', '.reader-help', '.feature-head', '.library-head',
+    '.footer-grid > *', '.footer-base'
+  ].join(', ')
+  const targets = document.querySelectorAll(
+    `main :is(${cards}, ${photos}, ${groups}, section > h2, section > .wrap > h2), footer :is(${groups})`
+  )
+  const running = new Map()
+  const delays = new WeakMap()
+  const siblingCounts = new WeakMap()
   const observer = new IntersectionObserver(entries => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue
       const element = entry.target
       observer.unobserve(element)
       if (preference.matches || element.contains(document.activeElement)) continue
-      const [x,y,angle] = offsets[order.get(element) % offsets.length]
-      const effect = element.animate([
-        {opacity:0.25,transform:'translate('+x+'px,'+y+'px) rotate('+angle+'deg)'},
-        {opacity:1,transform:'none'}
-      ], {duration:440,easing:'cubic-bezier(.2,.72,.25,1)'})
-      running.add(effect)
-      effect.finished.catch(()=>{}).finally(()=>running.delete(effect))
+
+      const photo = element.matches(photos)
+      const step = compact.matches ? 30 : 55
+      const effect = element.animate(photo ? [
+        {clipPath:'inset(22% 0 0)', opacity:0.65},
+        {clipPath:'inset(0 0 0)', opacity:1}
+      ] : [
+        {opacity:0.72, translate:'0 12px'},
+        {opacity:1, translate:'none'}
+      ], {
+        duration:photo ? 520 : 400,
+        delay:(delays.get(element) || 0) * step,
+        easing:'cubic-bezier(.2,.72,.25,1)',
+        fill:'backwards'
+      })
+      running.set(element, effect)
+      effect.finished.catch(() => {}).finally(() => running.delete(element))
     }
   }, {threshold:0.01})
+
   for (const element of targets) {
-    if (element.closest('.cover-slide,.track') || element.parentElement.closest('article,li,details,.contact-form,[data-university],.numbers-grid>a')) continue
-    order.set(element,order.size)
+    if (element.closest('.cover, .destination-cover, .service-cover, .about-cover, .profile-cover, .page-intro, .track')) continue
+    if (!element.matches(photos) && element.parentElement.closest(groups)) continue
+    if (element.matches(cards)) {
+      const parent = element.parentElement
+      const index = siblingCounts.get(parent) || 0
+      delays.set(element, Math.min(index, 2))
+      siblingCounts.set(parent, index + 1)
+    }
     observer.observe(element)
   }
-  preference.addEventListener('change',()=>{if(preference.matches) for(const effect of running) effect.cancel()})
+
+  document.addEventListener('focusin', event => {
+    for (const [element, effect] of running) {
+      if (element.contains(event.target)) effect.cancel()
+    }
+  })
+  preference.addEventListener('change', () => {
+    if (preference.matches) for (const effect of running.values()) effect.cancel()
+  })
 }
 enableScrollReveals()
 

@@ -104,6 +104,19 @@ if (inquiry) {
   const fieldFor = label => label.querySelector('input,select,textarea')
   const steps = () => questions.filter(label => !fieldFor(label).disabled)
 
+  const reportedSteps = new Set()
+  inquiry.addEventListener('focusin', () => {
+    captureRopexEvent('enquiry_started')
+    reportStep()
+  }, {once:true})
+
+  function reportStep() {
+    const step = fieldFor(steps()[current]).name
+    if (reportedSteps.has(step)) return
+    reportedSteps.add(step)
+    captureRopexEvent('enquiry_step_viewed', {step, position:current + 1})
+  }
+
   function show(focus) {
     const visible = steps()
     const active = visible[current]
@@ -112,7 +125,10 @@ if (inquiry) {
     back.hidden = current === 0
     next.hidden = current === visible.length - 1
     submit.hidden = !next.hidden
-    if (focus) fieldFor(active).focus()
+    if (focus) {
+      fieldFor(active).focus()
+      reportStep()
+    }
   }
 
   function validate(field) {
@@ -170,6 +186,7 @@ if (inquiry) {
     }
     const subject = audience.value === 'agency' ? 'Agency enquiry' : 'Study-abroad enquiry'
     if (directSubmit) {
+      captureRopexEvent('enquiry_submit_attempted')
       const data = new FormData(inquiry)
       data.set('subject', audience.value === 'agency' ? 'Ropex website enquiry - Agency referral' : 'Ropex website enquiry - Study abroad')
       for (const control of inquiry.elements) control.disabled = true
@@ -196,6 +213,7 @@ if (inquiry) {
         enquiryReceipt.hidden = false
         enquiryReceipt.querySelector('h2').focus()
       } else {
+        captureRopexEvent('enquiry_delivery_failed')
         for (const control of inquiry.elements) control.disabled = false
         syncAudience()
         submissionStatus.textContent = 'We couldn’t confirm delivery. Please try again or use the contact details on this page.'
@@ -272,7 +290,8 @@ function enableScrollReveals() {
   const preference = matchMedia('(prefers-reduced-motion: reduce)')
   const compact = matchMedia('(max-width: 640px)')
   const cards = '.client-stat, .service-tile, .quotes > .story, .destination-grid > article, .journal-card, [data-university]'
-  const photos = '.accommodation-photo, .destination-grid img, .destination-feature img'
+  const photos = '.accommodation-photo, .destination-grid img, .destination-feature img, .journal-card img'
+  const headings = '.section-top h2, .accommodation-copy h2, .band-inner h2, section > h2, section > .wrap > h2'
   const groups = [
     '.section-top', '.accommodation-copy', '.band-inner', '.reader-chapter',
     '.service-entry', '.contact-form', '.contact-details', '.consultation-card',
@@ -280,7 +299,7 @@ function enableScrollReveals() {
     '.footer-grid > *', '.footer-base'
   ].join(', ')
   const targets = document.querySelectorAll(
-    `main :is(${cards}, ${photos}, ${groups}, section > h2, section > .wrap > h2), footer :is(${groups})`
+    `main :is(${cards}, ${photos}, ${groups}, ${headings}), footer :is(${groups})`
   )
   const running = new Map()
   const delays = new WeakMap()
@@ -293,17 +312,28 @@ function enableScrollReveals() {
       if (preference.matches || element.contains(document.activeElement)) continue
 
       const photo = element.matches(photos)
-      const step = compact.matches ? 30 : 55
-      const effect = element.animate(photo ? [
-        {clipPath:'inset(22% 0 0)', opacity:0.65},
-        {clipPath:'inset(0 0 0)', opacity:1}
+      const heading = element.matches(headings)
+      const card = element.matches(cards)
+      const index = delays.get(element) || 0
+      const step = compact.matches ? 45 : 85
+      const frames = photo ? [
+        {clipPath:'inset(0 0 85% 0)', opacity:0.35},
+        {clipPath:'inset(0 0 0 0)', opacity:1}
+      ] : heading ? [
+        {clipPath:'inset(0 0 100% 0)', translate:'0 28px', opacity:0.4},
+        {clipPath:'inset(0 0 -12% 0)', translate:'none', opacity:1}
       ] : [
-        {opacity:0.72, translate:'0 12px'},
-        {opacity:1, translate:'none'}
-      ], {
-        duration:photo ? 520 : 400,
-        delay:(delays.get(element) || 0) * step,
-        easing:'cubic-bezier(.2,.72,.25,1)',
+        {
+          opacity:card ? 0.35 : 0.65,
+          translate:card && !compact.matches ? '0 ' + (24 + index * 8) + 'px' : '0 18px',
+          scale:card ? '0.965' : '1'
+        },
+        {opacity:1, translate:'none', scale:'1'}
+      ]
+      const effect = element.animate(frames, {
+        duration:photo ? 850 : heading ? 680 : 580,
+        delay:index * step,
+        easing:'cubic-bezier(.16,1,.3,1)',
         fill:'backwards'
       })
       running.set(element, effect)
@@ -313,7 +343,8 @@ function enableScrollReveals() {
 
   for (const element of targets) {
     if (element.closest('.cover, .destination-cover, .service-cover, .about-cover, .profile-cover, .page-intro, .track')) continue
-    if (!element.matches(photos) && element.parentElement.closest(groups)) continue
+    if (!element.matches(`${photos}, ${headings}`) && element.parentElement.closest(groups)) continue
+    if (element.matches('.contact-form, .contact-details, .consultation-card, .footer-base')) continue
     if (element.matches(cards)) {
       const parent = element.parentElement
       const index = siblingCounts.get(parent) || 0
@@ -336,43 +367,6 @@ enableScrollReveals()
 
 // PostHog is enabled only on the public Ropex website.
 if (['ropex.co.ke', 'www.ropex.co.ke'].includes(location.hostname)) {
-  const replayKey = 'ropex-replay-permission'
-  let replayAllowed = false
-  try {
-    replayAllowed = sessionStorage.getItem(replayKey) === 'yes'
-  } catch {
-    // Recording remains off when the browser blocks storage.
-  }
-
-  const footer = document.querySelector('.footer-base')
-  if (footer) {
-    const replayChoice = document.createElement('div')
-    const replayToggle = document.createElement('button')
-    replayToggle.type = 'button'
-    replayToggle.className = 'button navy'
-    replayToggle.textContent = replayAllowed ? 'Stop session recording' : 'Allow session recording'
-    const replayNote = document.createElement('small')
-    replayNote.textContent = 'Optional PostHog recording helps us improve this site. Enquiry fields are hidden. Your choice applies to this tab.'
-    replayChoice.append(replayToggle, document.createElement('br'), replayNote)
-    footer.before(replayChoice)
-    replayChoice.className = 'wrap'
-    replayToggle.addEventListener('click', () => {
-      try {
-        if (replayAllowed) {
-          window.posthog?.stopSessionRecording()
-          sessionStorage.removeItem(replayKey)
-          replayToggle.textContent = 'Session recording stopped'
-          replayToggle.disabled = true
-        } else {
-          sessionStorage.setItem(replayKey, 'yes')
-          location.reload()
-        }
-      } catch {
-        replayNote.textContent = 'Session recording preferences are unavailable in this browser.'
-      }
-    })
-  }
-
   // Official PostHog JavaScript loader.
   !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],Object.defineProperty(u,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e}}),Object.defineProperty(u.people,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(){return u.toString(1)+".people (stub)"}}),o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagResult isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey getNextSurveyStep identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty createPersonProfile opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
   window.posthog.init('phc_DjkTwGm9NcNtvU39jXvPWTNNKbtZVgad5wNjrqXBEM23', {
@@ -380,16 +374,30 @@ if (['ropex.co.ke', 'www.ropex.co.ke'].includes(location.hostname)) {
     defaults: '2026-08-30',
     autocapture: false,
     capture_pageview: true,
-    disable_session_recording: !replayAllowed,
-    session_recording: {
-      maskAllInputs: true,
-      blockSelector: '.contact-form',
-      recordCrossOriginIframes: false
-    },
+    capture_pageleave: true,
+    disable_session_recording: true,
     person_profiles: 'never',
-    ...(replayAllowed ? { persistence: 'sessionStorage' } : { cookieless_mode: 'always' }),
+    cookieless_mode: 'always',
     disable_surveys: true
   })
+
+  if ('IntersectionObserver' in window) {
+    const sections = document.querySelectorAll('main > section')
+    const positions = new Map([...sections].map((section, index) => [section, index + 1]))
+    const sectionObserver = new IntersectionObserver(entries => {
+      for (const {target, isIntersecting} of entries) {
+        if (!isIntersecting) continue
+        sectionObserver.unobserve(target)
+        const heading = target.querySelector('h1, h2')
+        captureRopexEvent('site_section_viewed', {
+          page:location.pathname,
+          section:target.id || heading?.textContent.trim() || 'Untitled section',
+          position:positions.get(target)
+        })
+      }
+    }, {rootMargin:'-25% 0px -25% 0px'})
+    for (const section of sections) sectionObserver.observe(section)
+  }
 
   document.addEventListener('click', event => {
     const link = event.target.closest?.('a[href]')
@@ -400,6 +408,6 @@ if (['ropex.co.ke', 'www.ropex.co.ke'].includes(location.hostname)) {
   })
 }
 
-function captureRopexEvent(name) {
-  window.posthog?.capture(name)
+function captureRopexEvent(name, properties) {
+  window.posthog?.capture(name, properties)
 }

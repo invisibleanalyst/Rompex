@@ -61,6 +61,8 @@ const socials = ['Instagram','LinkedIn','Facebook','X'].map(name=>{
   return url ? `<a href="${escape(url)}" aria-label="${name}">${icon}</a>` : `<span role="img" aria-label="${name}" title="${name}">${icon}</span>`
 }).join('')
 const pageDescriptions = {
+  '/privacy/': 'How Ropex International handles website enquiries, consultation bookings, cookies and session recordings.',
+  '/image-credits/': 'Sources for the campus photographs and university marks used on the Ropex International website.',
   '/': 'Explore study-abroad options with Ropex International in Westlands, Nairobi. Compare universities and destinations or request a free consultation.',
   '/services/': 'Get study-abroad guidance in Westlands, Nairobi. Ropex International helps students compare courses, plan costs, prepare applications, review offers and book accommodation across Europe.',
   '/destinations/': 'Compare study destinations, campuses and the questions to ask before applying abroad.',
@@ -73,10 +75,25 @@ const pageDescriptions = {
 function searchMetadata(title, path) {
   const article = articles.find(a => path === `/fieldnotes/${a.slug}/`)
   const profile = universities.find(u => path === `/universities/${slug(u.name)}/`)
-  const description = pageDescriptions[path] || article?.summary || (profile && profiles[profile.name].overview) || `Explore ${title} with Ropex International in Nairobi.`
+  const destination = countries.find(c => path === `/destinations/${c.slug}/`)
+  const destinationDescription = destination && `Considering study in ${destination.name}? Compare university profiles and check course entry, living costs and accommodation before applying.`
+  const description = pageDescriptions[path] || article?.summary || (profile && profiles[profile.name].overview) || destinationDescription || 'Find study-abroad services and university guides from Ropex International in Nairobi.'
   const meta = `<meta name="description" content="${escape(description)}">`
   const url = escape(siteOrigin + path)
   const share = `<link rel="canonical" href="${url}"><meta property="og:url" content="${url}"><meta property="og:title" content="${escape(title)} - Ropex International"><meta property="og:description" content="${escape(description)}"><meta property="og:site_name" content="Ropex International"><meta property="og:type" content="${article ? 'article' : 'website'}">`
+  if (path === '/404/') return meta + '<meta name="robots" content="noindex">'
+  const section = [article && ['Fieldnotes','/fieldnotes/'], profile && ['Universities','/universities/'], destination && ['Destinations','/destinations/']].find(Boolean)
+  if (section) {
+    const breadcrumb = {
+      '@context':'https://schema.org',
+      '@type':'BreadcrumbList',
+      itemListElement:[section,[title,path]].map(([name,href],index)=>({
+        '@type':'ListItem', position:index + 1, name, item:siteOrigin + href
+      }))
+    }
+    const encoded = JSON.stringify(breadcrumb).replaceAll('<','\\u003c')
+    return meta + share + `<script type="application/ld+json">${encoded}</script>`
+  }
   if (path !== '/') return meta + share
   const organisation = JSON.stringify({
     '@context':'https://schema.org',
@@ -85,6 +102,7 @@ function searchMetadata(title, path) {
     url:siteOrigin+'/',
     logo:siteOrigin+'/apple-touch-icon.png',
     telephone:'+254792131719',
+    email,
     address:{'@type':'PostalAddress',addressLocality:'Nairobi',addressCountry:'KE'},
   }).replaceAll('<','\\u003c')
   const website = JSON.stringify({
@@ -99,7 +117,7 @@ function searchMetadata(title, path) {
 
 function layout(title, content, path) {
   const links = nav.map(([label,href]) => `<a href="${href}" ${path.startsWith(href) ? 'aria-current="true"' : ''}>${label}</a>`).join('')
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${searchMetadata(title,path)}<title>${escape(title)} - Ropex International</title><link rel="icon" sizes="96x96" type="image/png" href="/favicon-96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="icon" sizes="any" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/${siteStylesName}"><script defer src="/${siteScriptName}"></script></head><body><a class="skip" href="#main">Skip to content</a><header class="top"><div class="wrap header">${wordmark}<button class="menu" aria-expanded="false" aria-controls="navigation">Menu <span aria-hidden="true">☰</span></button><nav id="navigation" aria-label="Main navigation">${links}</nav><div class="header-actions"><a class="button navy" href="${bookingHref}">Free online consultation</a><a class="button whatsapp" href="${whatsappUrl}"><img src="/whatsapp.svg" width="18" height="18" alt="">WhatsApp</a></div></div></header><main id="main" data-area="${path.split('/')[1] || 'home'}">${content}</main><footer><div class="wrap footer-grid"><div>${wordmark}<p>Study-abroad guidance<br>Westlands, Nairobi, Kenya</p></div><nav aria-label="Footer navigation"><h2>Explore</h2>${links}</nav><div class="footer-contact"><h2>Contact</h2><a href="tel:+254792131719">Call +254 792 131 719</a><a href="${whatsappUrl}">WhatsApp +254 784 115 454</a><a href="mailto:${email}">${email}</a><a href="/contact/?audience=agency">Agency enquiries</a></div><div><h2>Social</h2><div class="social-row" aria-label="Social channels">${socials}</div></div></div><div class="wrap footer-base"><small>© 2026 Ropex International Ltd. All Rights Reserved.</small><a href="#main">Back to top ↑</a></div></footer></body></html>`
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${searchMetadata(title,path)}<title>${escape(title)} - Ropex International</title><link rel="icon" sizes="96x96" type="image/png" href="/favicon-96.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="icon" sizes="any" type="image/svg+xml" href="/favicon.svg"><link rel="stylesheet" href="/${siteStylesName}"><script defer src="/${siteScriptName}"></script></head><body><a class="skip" href="#main">Skip to content</a><header class="top"><div class="wrap header">${wordmark}<button class="menu" aria-expanded="false" aria-controls="navigation">Menu <span aria-hidden="true">☰</span></button><nav id="navigation" aria-label="Main navigation">${links}</nav><div class="header-actions"><a class="button navy" href="${bookingHref}">Free online consultation</a><a class="button whatsapp" href="${whatsappUrl}"><img src="/whatsapp.svg" width="18" height="18" alt="">WhatsApp</a></div></div></header><main id="main" data-area="${path.split('/')[1] || 'home'}">${content}</main><footer><div class="wrap footer-grid"><div>${wordmark}<p>Study-abroad guidance<br>Westlands, Nairobi, Kenya</p></div><nav aria-label="Footer navigation"><h2>Explore</h2>${links}</nav><div class="footer-contact"><h2>Contact</h2><a href="tel:+254792131719">Call +254 792 131 719</a><a href="${whatsappUrl}">WhatsApp +254 784 115 454</a><a href="mailto:${email}">${email}</a><a href="/contact/?audience=agency">Agency enquiries</a></div><div><h2>Social</h2><div class="social-row" aria-label="Social channels">${socials}</div></div></div><div class="wrap footer-base"><small>© 2026 Ropex International Ltd. All Rights Reserved.</small><span><a href="/privacy/">Privacy and cookies</a><a href="#main">Back to top ↑</a></span></div></footer></body></html>`
 }
 function page(path,title,body) {
   indexablePaths.push(path)
@@ -122,7 +140,7 @@ function cover() {
   return `<section class="cover"><div class="cover-copy">
     ${kicker( '<svg width="19" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M19 10c0 5-7 12-7 12S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.4"/></svg> Westlands · Nairobi' )}
     <h1>Study abroad<br><em>from Nairobi.</em></h1>
-    <p>Ropex International helps students in Kenya compare universities, plan study costs and prepare to apply. Start your shortlist with our team in Westlands.</p>
+    <p>Our Westlands team helps students in Kenya check entry requirements, compare tuition and living costs, and prepare their university applications.</p>
     <div class="actions">${link('Explore universities','/universities/','button citron')}${link('Free online consultation','/contact/#consultation')}</div>
   </div><div class="campus-view" aria-label="Featured campuses">${slides}
     <div class="slide-controls" hidden><button type="button" data-cover-step="-1" aria-label="Previous campus">←</button><output aria-live="polite" aria-atomic="true">01 / ${pad(campusCover.length)}</output><button type="button" data-cover-step="1" aria-label="Next campus">→</button></div>
@@ -131,7 +149,7 @@ function cover() {
 
 const markItems = universities.map(u => `<a href="/universities/${slug(u.name)}/"><img src="${media[u.mark].file}" alt="${escape(u.name)}" width="220" height="56" loading="lazy"></a>`).join('')
 const carousel = `<section class="wrap logo-section" aria-label="University logos">
-  <div class="section-top"><div><h2>In the university directory</h2></div><button id="motion" hidden aria-label="Pause university logos" aria-pressed="false">Ⅱ</button></div>
+  <div class="section-top"><div><h2>Browse university profiles</h2></div><button id="motion" hidden aria-label="Pause university logos" aria-pressed="false">Ⅱ</button></div>
   <div class="marquee"><div class="track"><div class="marks">${markItems}</div><div class="marks duplicate" aria-hidden="true" inert>${markItems}</div></div></div>
 </section>`
 const topics = ['Application prep','Offer decisions','Campus life']
@@ -171,20 +189,15 @@ const homepageStories = [
   ...['ubc','galway','rowan'].map(photo=>studentStories.find(s=>s.photo===photo))
 ]
 const portraits = {rose:'https://www.studyaustralia.gov.au/adobe/dynamicmedia/deliver/dm-aid--f61603a1-1ba7-4466-acb6-7955637049a5/rose-mosero-3x2.jpg',angella:'https://www.studyaustralia.gov.au/adobe/dynamicmedia/deliver/dm-aid--9ca7635a-3c35-4d2b-81c0-e4d3618f7e8f/angella-ndaka.jpg'}
-const sampleRatings = [5,4,5,5,4]
-function sampleStars(score) {
-  const icons = Array.from({length:5},(_,i)=>`<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="${i<score?'#f5bc23':'none'}" stroke="#a67508" stroke-width="1.4"><path d="m12 2 3 6.3 7 1-5 5 1.2 7-6.2-3.4-6.2 3.4 1.2-7-5-5 7-1z"/></svg>`).join('')
-  return `<span class="rating-status" role="img" aria-label="Illustrative rating: ${score} out of 5" style="gap:2px">${icons}</span>`
-}
 const storiesSection = `<section class="section wrap student-stories" aria-labelledby="student-stories-heading" data-card-carousel>
   <div class="section-top"><div>${kicker('Student perspectives')}<h2 id="student-stories-heading">African students <em>abroad.</em></h2>
-  <p class="story-intro">University and Study Australia profiles. Stars are design samples, not ratings submitted by these graduates.</p></div>${carouselControls('student story')}</div>
+  <p class="story-intro">Read how students from Kenya and Nigeria chose their courses and built careers after studying abroad. Stories are sourced from universities and Study Australia.</p></div>${carouselControls('student story')}</div>
   <div class="quotes" tabindex="0" aria-label="Student stories">
-    ${homepageStories.map((story,i)=>`<article class="story">
+    ${homepageStories.map(story=>`<article class="story">
       <img src="${portraits[story.image] || `/media/students/${story.photo}.webp`}" alt="" loading="lazy" width="560" height="340">
       <div class="story-body">
         <p class="eyebrow">${escape(story.origin)} · ${escape(story.university)}</p>
-        <h3>${escape(story.name)}</h3>${sampleStars(sampleRatings[i])}<p class="story-topic">${escape(story.title)}</p>
+        <h3>${escape(story.name)}</h3><p class="story-topic">${escape(story.title)}</p>
         <p>${escape(story.summary)}</p>
 
         ${link('Read the original profile',escape(story.source))}
@@ -240,12 +253,12 @@ const accommodationService = `<section id="accommodation-booking" class="service
   <p>Ropex helps you compare and book accommodation in Europe. If you’re studying, start with your campus and move-in date. If you’re visiting, tell us where you need to be and how long you’ll stay.</p>
   <details class="reader-work" open><summary>What to send us</summary><p>Share your destination city, arrival and departure dates, how many people need accommodation and your budget. Tell us if you need a private room, a short commute or any accessibility features.</p></details>
   <details class="reader-work"><summary>What to compare before booking</summary><p>Check the total cost, including deposits, utilities or local charges where applicable. Compare the journey to your campus or destination and confirm payment, cancellation and check-in terms before you pay.</p></details>
-  <details class="reader-work"><summary>What happens after you enquire?</summary><p>We’ll discuss your requirements and the options available for your dates. Once you choose a place, we’ll help you work through the booking steps and check the confirmation details.</p></details>
+  <details class="reader-work"><summary>What happens after you enquire?</summary><p>Once we have your dates and budget, we can help you compare available places. When you choose one, we’ll help you check the payment terms and booking confirmation.</p></details>
   <p>${link('Ask about accommodation on WhatsApp',escape(accommodationWhatsApp),'button whatsapp')}</p>
   ${link('Send an accommodation enquiry','/contact/')}
 </section>`
 const services = [
-  ['course-selection','Course selection','Which course fits the work you want to do?','Bring two subjects you enjoy and an example of work you would like to do after graduation. Compare the modules, assessments and practical work in each degree.','A shortlist you can explain in your own words.'],
+  ['course-selection','Course selection','Which course fits the work you want to do?','Bring two subjects you enjoy and an example of work you would like to do after graduation. Compare the modules, assessments and practical work in each degree.','A shortlist with the modules and entry requirements for each course.'],
   ['study-budget','Study budgets','What will your family need to pay, and when?','Work through an academic year together. Separate tuition from rent and travel, deposits from later payments, and confirmed funding from scholarships you still need to apply for.','A cost comparison and a list of figures to confirm.'],
   ['application-preparation','Application preparation','What needs to be ready for your intake?','Match the course requirements to the documents you already hold. Identify results still to come, references to request and questions only the admissions office can answer.','A document checklist with deadlines beside each item.'],
   ['offer-comparison','Offer comparisons','What changes if you accept one offer over another?','Bring the offer letters. Read the conditions, deposit terms and reply dates together, then check how the courses differ on the things you care about.','A side-by-side view of your options before you reply.'],
@@ -258,9 +271,9 @@ const serviceSymbols = [
   '<path d="M4 5h6v14H4zm10 0h6v14h-6zM6 9h2m8 0h2M6 12h2m8 0h2"/>',
   '<circle cx="7" cy="8" r="3"/><path d="M2 20v-2a5 5 0 0 1 10 0v2m1-12h8m-3-3 3 3-3 3"/>'
 ]
-const serviceNotes = ['Compare degrees by what you’ll learn.','Plan for the costs beyond tuition.','Get your documents in order.','Read the fine print before you accept.','Coordinate a student handover.']
+const serviceNotes = ['Compare modules, assessment and placements.','Budget for tuition, housing and travel.','Check which results and references you’ll need.','Check deposits, deadlines and offer conditions.','Agree who contacts the student and when.']
 const serviceIcon = i => `<svg class="service-symbol" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${serviceSymbols[i]}</svg>`
-const servicePreview = `<section class="wrap section service-shelf" id="services"><header>${kicker('Our services')}<div><h2>What would you like help with?</h2>${link('View all services','/services/')}</div></header><div class="service-tiles">
+const servicePreview = `<section class="wrap section service-shelf" id="services"><header>${kicker('Our services')}<div><h2>How we help you apply</h2>${link('View all services','/services/')}</div></header><div class="service-tiles">
   ${services.map(([id,name],i)=>`<a class="service-tile" href="/services/#${id}">${i===0 ? photo('galway-engineering.jpg','University of Galway') : ''}
     <div class="tile-top">${serviceIcon(i)}<span aria-hidden="true">↗</span></div>
     <div class="tile-copy"><h3>${name}</h3><p>${serviceNotes[i]}</p></div></a>`).join('')}
@@ -273,16 +286,16 @@ page('/services/','Study Abroad Services in Westlands, Nairobi',`<header class="
 const steps = `<section id="application-route" class="section wrap route" aria-labelledby="route-title">
   <header><h2 id="route-title">From first call<br>to application.</h2>${link('Book a free online consultation',bookingHref,'button navy')}</header>
   <ol role="list">
-    <li><details name="application-step"><summary><span>01</span><strong>Set your brief</strong></summary><p>Bring your grades, your budget and a subject you’d like to study.</p></details></li>
+    <li><details name="application-step"><summary><span>01</span><strong>Tell us what you want to study</strong></summary><p>Bring your grades, your budget and a subject you’d like to study.</p></details></li>
     <li><details name="application-step"><summary><span>02</span><strong>Compare your options</strong></summary><p>Put courses side by side. Compare the modules, tuition and cost of living near each campus.</p></details></li>
     <li><details name="application-step"><summary><span>03</span><strong>Prepare to apply</strong></summary><p>Check entry requirements, list the documents you need and mark each course deadline.</p></details></li>
   </ol></section>`
-page('/','Study abroad from Nairobi',`${cover()}${accommodationPreview}${carousel}<section class="section paper"><div class="wrap"><div class="section-top"><div>${kicker('Destination guides')}<h2>Around the <em>world.</em></h2></div>${link('All destinations','/destinations/')}</div>${destinationCards()}</div></section>${metricsSection}${servicePreview}${storiesSection}${testimonialSection()}${fieldnotesPreview}${steps}${band('Referring a student?','Discuss your student’s shortlist and how you’d like to handle referrals and application updates.','/contact/?audience=agency')}`)
+page('/','Study abroad from Nairobi',`${cover()}${accommodationPreview}${carousel}<section class="section paper"><div class="wrap"><div class="section-top"><div>${kicker('Destination guides')}<h2>Featured study <em>destinations.</em></h2></div>${link('All destinations','/destinations/')}</div>${destinationCards()}</div></section>${metricsSection}${servicePreview}${storiesSection}${testimonialSection()}${fieldnotesPreview}${steps}${band('Referring a student?','Discuss your student’s shortlist and how you’d like to handle referrals and application updates.','/contact/?audience=agency')}`)
 const filters = [...directoryDestinations].sort((a,b)=>country(a).localeCompare(country(b)))
-page('/destinations/','Destinations',`${intro('The destination atlas','Where to <em>study.</em>','Start with a campus guide, or choose a country to see its universities.')}<section class="wrap destination-feature"><h2>Featured destinations</h2>${destinationCards()}</section><section class="wrap section country-index"><div>${kicker('University directory')}<h2>Browse by <em>country.</em></h2></div><ul>${filters.map(code=>{
+page('/destinations/','Destinations',`${intro('Study abroad','Where to <em>study.</em>','Start with a campus guide, or choose a country to see its universities.')}<section class="wrap destination-feature"><h2>Featured destinations</h2>${destinationCards()}</section><section class="wrap section country-index"><div>${kicker('University directory')}<h2>Browse by <em>country.</em></h2></div><ul>${filters.map(code=>{
   const count=universities.filter(u=>u.country===code).length
   return `<li><a href="/universities/?country=${encodeURIComponent(code)}">${country(code)}<span>${count} ${count===1?'university':'universities'}</span></a></li>`
-}).join('')}</ul></section>${band('Still weighing your options?','Bring your shortlist to a Ropex representative.')}`)
+}).join('')}</ul></section>${band('Comparing two countries?','Send us the courses you’re considering and we’ll help you compare entry routes and first-year costs.')}`)
 
 function institutionLinks(items) {
   return `<ul class="related-list">${items.map(u=>`<li><a href="/universities/${slug(u.name)}/"><img src="${media[u.mark].file}" alt="" loading="lazy"><span>${escape(u.name)}</span></a></li>`).join('')}</ul>`
@@ -328,22 +341,22 @@ for (const u of universities) {
   if (!resources.some(([,href])=>href===profiles[u.name].source)) resources.push(['University reference for this campus profile',profiles[u.name].source])
   page(`/universities/${slug(u.name)}/`,u.name,`<header class="profile-cover"><div class="wrap"><div>${link('← University directory','/universities/')}${kicker(country(u.country)+' / University guide')}<h1>${escape(u.name)}</h1><p>${escape(profiles[u.name].overview)}</p></div><div class="profile-art${image?' has-photo':''}">${image?photo(image,u.name,true):''}<div class="profile-logo"><img src="${media[u.mark].file}" alt="${escape(u.name)} logo"></div></div></div></header>
     <div class="wrap reader-grid">${readerNav(nav)}<article class="reader-prose">${chapters.map((ch,i)=>`<section class="reader-chapter" id="${ch.id}"><div class="chapter-heading"><span aria-hidden="true">${pad(i+1)}</span><h2>${escape(ch.title)}</h2></div>${ch.body.split(/\n\s*\n/).map(p=>`<p>${escape(p)}</p>`).join('')}</section>`).join('')}${applicationNotes(u.name)}${referenceList(resources)}</article></div>
-    ${askRopex('Considering '+u.name+'?', 'Tell us which course and intake you have in mind, and what you still need to work out.', 'I’m considering '+u.name+'. Could we discuss my course choice, entry requirements and first-term costs?')}
-    <section class="wrap reader-related"><h2>Continue your shortlist</h2><div>${guide?link('Study in '+guide.name,'/destinations/'+guide.slug+'/'):''}${student?link('Read '+escape(student.name)+'’s student story',escape(student.source)):''}${related.map(o=>link(escape(o.name),'/universities/'+slug(o.name)+'/')).join('')}${link('Compare two university offers','/fieldnotes/comparing-offers/')}</div></section>`)
+    ${askRopex('Considering '+u.name+'?', 'Send us the course link and intake you’re considering. We can help you check entry requirements and what you’ll need to budget for.', 'I’m considering '+u.name+'. Could we discuss my course choice, entry requirements and first-term costs?')}
+    <section class="wrap reader-related"><h2>Related university and application guides</h2><div>${guide?link('Study in '+guide.name,'/destinations/'+guide.slug+'/'):''}${student?link('Read '+escape(student.name)+'’s student story',escape(student.source)):''}${related.map(o=>link(escape(o.name),'/universities/'+slug(o.name)+'/')).join('')}${link('Compare two university offers','/fieldnotes/comparing-offers/')}</div></section>`)
 }
 function minutes(guide) {
   const text = [guide.lead,...guide.chapters.flatMap(ch=>[ch.title,...ch.paragraphs,ch.exercise.title,...ch.exercise.items])].join(' ')
   return Math.max(1, Math.ceil(text.trim().split(/\s+/).length / 200))
 }
 const guideCards = articles.map((a,i)=>`<article class="library-entry"><a href="/fieldnotes/${a.slug}/">${photo(a.image,a.campus,i===0)}<div><p class="read-meta">${escape(topics[i])} <span>${minutes(readingGuides[a.slug])} min read</span></p><h2>${escape(a.title)}</h2><p>${escape(a.summary)}</p><span class="guide-open">Read guide <span aria-hidden="true">↗</span></span></div></a></article>`).join('')
-page('/fieldnotes/','Fieldnotes',`<header class="library-head"><div class="wrap">${kicker('The Ropex reading room')}<h1>Fieldnotes<span>.</span></h1><p>Practical guides for the decisions between choosing a course and arriving on campus.</p></div></header><section class="wrap library-shelf" aria-label="Study abroad guides">${guideCards}</section>${askRopex('What are you working through?','Bring your shortlist, offer or campus questions to a Ropex representative.', 'I’ve been reading Fieldnotes and would like to ask about my study plans.')}`)
+page('/fieldnotes/','Fieldnotes',`<header class="library-head"><div class="wrap">${kicker('The Ropex reading room')}<h1>Fieldnotes<span>.</span></h1><p>Use these guides to prepare for your first consultation, compare university offers or plan a campus visit.</p></div></header><section class="wrap library-shelf" aria-label="Study abroad guides">${guideCards}</section>${askRopex('Have a question about applying?','Send us a course link or offer letter and tell us what you’d like to check.', 'I’ve been reading Fieldnotes and would like to ask about my study plans.')}`)
 for (const [i,a] of articles.entries()) {
   const g = readingGuides[a.slug]
   const nav = [...g.chapters.map(ch=>[slug(ch.title),ch.title]),['sources','Further reading']]
-  page(`/fieldnotes/${a.slug}/`,a.title,`<header class="feature-head"><div class="wrap"><div>${link('← Fieldnotes','/fieldnotes/')}<p class="read-meta">${escape(topics[i])} <span>${minutes(g)} min read</span></p><h1>${escape(a.title)}</h1><p>${escape(g.lead)}</p></div>${photo(a.image,a.campus,true)}</div></header><div class="wrap reader-grid">${readerNav(nav)}<article class="reader-prose">${g.chapters.map((ch,n)=>`<section class="reader-chapter" id="${slug(ch.title)}"><div class="chapter-heading"><span aria-hidden="true">${pad(n+1)}</span><h2>${escape(ch.title)}</h2></div>${ch.paragraphs.map(p=>`<p>${escape(p)}</p>`).join('')}${ch.comparison ? comparisonTable(ch.comparison) : ''}<details class="reader-work"><summary>${escape(ch.exercise.title)}</summary><ul>${ch.exercise.items.map(item=>`<li>${escape(item)}</li>`).join('')}</ul></details></section>`).join('')}${referenceList(g.sources)}</article></div>${askRopex('Want to talk it through?','Tell us what you’re deciding and where you’d like a second opinion.','I’ve read “'+a.title+'” and would like to work through a question about my own plans.')}<section class="wrap reader-related"><h2>More Fieldnotes</h2><div>${articles.filter(other=>other!==a).map(o=>link(escape(o.title),'/fieldnotes/'+o.slug+'/')).join('')}</div></section>`)
+  page(`/fieldnotes/${a.slug}/`,a.title,`<header class="feature-head"><div class="wrap"><div>${link('← Fieldnotes','/fieldnotes/')}<p class="read-meta">${escape(topics[i])} <span>${minutes(g)} min read</span></p><h1>${escape(a.title)}</h1><p>${escape(g.lead)}</p></div>${photo(a.image,a.campus,true)}</div></header><div class="wrap reader-grid">${readerNav(nav)}<article class="reader-prose">${g.chapters.map((ch,n)=>`<section class="reader-chapter" id="${slug(ch.title)}"><div class="chapter-heading"><span aria-hidden="true">${pad(n+1)}</span><h2>${escape(ch.title)}</h2></div>${ch.paragraphs.map(p=>`<p>${escape(p)}</p>`).join('')}${ch.comparison ? comparisonTable(ch.comparison) : ''}<details class="reader-work"><summary>${escape(ch.exercise.title)}</summary><ul>${ch.exercise.items.map(item=>`<li>${escape(item)}</li>`).join('')}</ul></details></section>`).join('')}${referenceList(g.sources)}</article></div>${askRopex('Want help with your application?','Tell us which course you’re considering and what you’d like to check before you apply.','I’ve read “'+a.title+'” and would like to work through a question about my own plans.')}<section class="wrap reader-related"><h2>More Fieldnotes</h2><div>${articles.filter(other=>other!==a).map(o=>link(escape(o.title),'/fieldnotes/'+o.slug+'/')).join('')}</div></section>`)
 }
-page('/about/','About',`<section class="about-cover"><div class="about-copy">${kicker(globe+' About Ropex International')}<h1>Based in Nairobi.<br><em>Looking abroad.</em></h1><p>We help students and families work out where to study, what it will cost and what they need to apply.</p>${link('Meet with a representative',bookingHref,'button navy')}</div>${photo('galway-hardiman.jpg','Hardiman Research Building · University of Galway, Ireland',true)}</section>
-  <section class="wrap section journey about-audiences"><div>${kicker('Our work')}<h2>Who we <em>work with.</em></h2></div><ol><li><h3>Students</h3><p>Bring a subject you enjoy or a course you’re considering. We’ll help you compare what you’d study and where it could take you.</p></li><li><h3>Parents and guardians</h3><p>Work through the costs beyond tuition, from a housing deposit to the journey between home and campus.</p></li><li><h3>Education agencies</h3><p>Discuss a student referral, the information needed and who will keep your team updated.</p></li></ol></section>${band('Start in Westlands.','Speak to a Ropex representative about your next step.')}`)
+page('/about/','About',`<section class="about-cover"><div class="about-copy">${kicker(globe+' About Ropex International')}<h1>Study abroad advice<br><em>from Westlands.</em></h1><p>We work with students, parents and education agencies on university applications. We also help students and visitors book accommodation across Europe.</p>${link('Book a free online consultation',bookingHref,'button navy')}</div>${photo('galway-hardiman.jpg','Hardiman Research Building · University of Galway, Ireland',true)}</section>
+  <section class="wrap section journey about-audiences"><div>${kicker('Our work')}<h2>Who we <em>work with.</em></h2></div><ol><li><h3>Students</h3><p>Bring a subject you enjoy or a course you’re considering. We’ll help you compare what you’d study and where it could take you.</p></li><li><h3>Parents and guardians</h3><p>Work through the costs beyond tuition, from a housing deposit to the journey between home and campus.</p></li><li><h3>Education agencies</h3><p>Discuss a student referral, the information needed and who will keep your team updated.</p></li></ol></section>${band('Talk to our Nairobi team','Tell us what you want to study, when you want to start and what your family can budget for.')}`)
 
 const destinationOptions = [...new Set(universities.map(u => country(u.country)))].sort()
 const selectOptions = values => '<option value="">Select an answer</option>' + values.map(value => `<option>${escape(value)}</option>`).join('')
@@ -369,14 +382,14 @@ const enquiryForm = `<p id="form-note">${formspreeUrl ? 'Send your enquiry to Ro
     <h2 tabindex="-1">We’ve received your enquiry.</h2>
     <p>A Ropex adviser will reply to the email address you provided.</p>
     <div class="enquiry-receipt-next">
-      <h3>Keep exploring</h3>
-      <p>Browse universities and guides while you wait for a reply.</p>
+      <h3>University directory</h3>
+      <p>Compare universities by destination while you wait for a reply.</p>
       ${link('Explore universities','/universities/','button citron')}
     </div>
   </div>` : ''}`
 const consultationCard = `<section id="consultation" class="consultation-card" aria-labelledby="consultation-title">
   <h2 id="consultation-title">Book a free online consultation</h2>
-  <p>Students and parents can bring a shortlist or start with a subject, a budget or an intake in mind. We’ll talk through course options, entry requirements and application deadlines so you know what to check next.</p>
+  <p>Bring a course link, your latest grades or a rough budget. In the 15-minute call we can help you check an entry requirement, compare courses or work out when you need to apply.</p>
   ${link(consultationUrl ? 'Choose a time <span aria-hidden="true">↗</span>' : 'Request a time by email',consultationUrl ? bookingHref : `mailto:${email}?subject=Free%20consultation`,'button navy')}
 </section>`
 page('/contact/','Free Study Abroad Consultation in Nairobi',`${intro('Ropex International · Westlands, Nairobi','Free online study abroad consultation.','Speak with a Ropex adviser about studying abroad. Choose a time for a 15-minute video call below or send an enquiry if you’d prefer a reply by email.')}<div class="wrap contact-grid section">${consultationCard}<section class="contact-form"><h2>Your enquiry</h2>${inquiryUrl && !formspreeUrl ? `<p>Tell us what you’d like to discuss.</p>${link('Open inquiry form',escape(inquiryUrl),'button navy')}` : enquiryForm}</section><aside class="contact-details"><section><h2>Call Westlands</h2><a href="tel:+254792131719">+254 792 131 719</a></section><section id="whatsapp"><h2>Message on WhatsApp</h2><a href="${whatsappUrl}">+254 784 115 454</a></section>${agencyUrl ? `<section><h2>Agency call</h2>${link('Book a call',escape(agencyUrl))}</section>` : ''}<section><h2>Email</h2><a href="mailto:${email}">${email}</a></section></aside></div>`)
@@ -387,6 +400,16 @@ page('/image-credits/','Image credits',`${intro('Sources','Image credits','Campu
     <h2>University marks</h2>
     <p>Marks identify institutions in the directory. Their inclusion does not indicate a partnership with, or endorsement of, Ropex.</p>
   </section>`)
+page('/privacy/','Privacy and cookies',`${intro('Ropex International','Privacy and cookies','How this website handles enquiries, bookings and optional analytics.')}
+  <section class="wrap reading section">
+    <h2>Enquiries and bookings</h2>
+    <p>When you send an enquiry, Ropex uses your contact details and answers to respond. The website form uses Formspree to deliver your enquiry to Ropex. Consultation bookings open Cal.com. WhatsApp and email links open the relevant service so you can choose what to send.</p>
+    <h2>Optional cookies and session recordings</h2>
+    <p>If you accept optional cookies, PostHog records page views, page exits, section views and enquiry progress. It can replay activity such as clicks and scrolling. Recordings exclude the enquiry form and its answers. You can accept or reject optional cookies, or change your choice later using Cookie settings in the footer. Your browser remembers your preference.</p>
+    <h2>Contact Ropex</h2>
+    <p>For questions about information you have shared with Ropex, email <a href="mailto:${email}">${email}</a>.</p>
+  </section>`)
+writeFileSync(join(output,'404.html'),layout('Page not found',`${intro('Ropex International','Page not found','The address may have changed. Use the links below to find your way back.') }<section class="wrap section"><div class="actions">${link('Go to homepage','/','button navy')}${link('Browse universities','/universities/')}</div></section>`,'/404/'))
 cpSync('public',output,{recursive:true,filter: source=>!source.split('/').includes('reference')})
 writeFileSync(join(output, siteScriptName), siteScript)
 writeFileSync(join(output, siteStylesName), siteStyles)
